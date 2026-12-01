@@ -396,6 +396,12 @@
       </table>
       <button class="btn alt sm" id="p-add" style="margin-top:10px;">+ Add prize</button>
       <button class="btn" id="p-save">Save prizes</button>
+      <button class="btn alt" id="p-copy-all" style="margin-top:10px;">Copy these prizes to every store</button>
+      <div class="hint" style="margin-top:6px;">
+        Sets up every other store with exactly this prize list, so you only have to
+        build it once. Each store keeps its own <b>used</b> counts — nobody's stock
+        tally is reset. Change whatever you like per store afterwards.
+      </div>
       <div class="msg" id="p-msg"></div>
     </div>
 
@@ -2331,8 +2337,10 @@ function recalcOdds(){
   });
 }
 document.getElementById("p-add").onclick=function(){addRow({});};
-document.getElementById("p-save").onclick=function(){
-  if(!currentStore)return;
+
+// Read the table into the shape the server wants. Shared by "Save prizes" and
+// "Copy to every store" so the two can never drift apart.
+function collectPrizes(){
   var prizes=[];
   document.querySelectorAll("#prizes-tbl tbody tr").forEach(function(tr){
     var c=tr.children;
@@ -2349,6 +2357,12 @@ document.getElementById("p-save").onclick=function(){
       imageUrl:c[0].querySelector(".wimg-url").value||"",
       wedgeColor:(tr.querySelector(".w-color")||{}).value||""});
   });
+  return prizes;
+}
+
+document.getElementById("p-save").onclick=function(){
+  if(!currentStore)return;
+  var prizes=collectPrizes();
   if(!prizes.length){msg("p-msg","Add at least one prize.");return;}
   if(!prizes.some(function(p){return p.type==="lose";})){
     if(!confirm("No losing wedge configured — every spin will win. Continue?"))return;
@@ -2358,6 +2372,77 @@ document.getElementById("p-save").onclick=function(){
     .then(function(r){return r.json();})
     .then(function(d){msg("p-msg",d.ok?"Prizes saved ✓":(d.error||"Save failed"),d.ok);})
     .catch(function(){msg("p-msg","Network error");});
+};
+
+// ── Copy this prize list to every other store ───────────────────────────
+//
+// Building the same nine wedges by hand thirteen times is how typos get into
+// odds, so this does it once.
+//
+// The one thing it must not do is carry THIS store's "used" counts across.
+// stockUsed is how many of a prize a shop has already given away, so stamping
+// Athlone's tally onto Epping would either wipe Epping's record or hand it a
+// stock count it never used. So each store is read first and its own used
+// counts are kept, matched on the wedge label; a wedge the store has never
+// had starts at zero. Nothing else about the target store is touched.
+document.getElementById("p-copy-all").onclick=function(){
+  if(!currentStore){msg("p-msg","Pick a store first.");return;}
+  var prizes=collectPrizes();
+  if(!prizes.length){msg("p-msg","Add at least one prize before copying.");return;}
+  if(!prizes.some(function(p){return p.type==="lose";})){
+    if(!confirm("No losing wedge configured — every spin will win at every store. Continue?"))return;
+  }
+
+  var targets=(stores||[]).filter(function(s){return s.store_id!==currentStore.store_id;});
+  if(!targets.length){msg("p-msg","There are no other stores to copy to.");return;}
+
+  var names=targets.map(function(s){return "  • "+s.store_id;}).join("\n");
+  if(!confirm(
+      "Give these "+prizes.length+" prizes to "+targets.length+" store(s)?\n\n"+names+
+      "\n\nThis REPLACES the prize list at each of them.\n"+
+      "Their used counts are kept. "+currentStore.store_id+" is not changed."))return;
+
+  var done=0, failed=[];
+  msg("p-msg","Copying to "+targets.length+" stores…",true);
+
+  // One store at a time, so a slow engine cannot have fourteen writes land at once.
+  function next(i){
+    if(i>=targets.length){
+      var txt=done+" of "+targets.length+" stores updated";
+      if(failed.length) txt+=" — failed: "+failed.join(", ");
+      msg("p-msg",txt+(failed.length?"":" ✓"),!failed.length);
+      if(currentStore) loadPrizes(currentStore.store_id);
+      return;
+    }
+    var id=targets[i].store_id;
+    fetch(API+"/admin/store/"+encodeURIComponent(id)+"/prizes",{headers:H()})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        var used={};
+        // The API hands prizes back in snake_case (stock_used) while the PUT
+        // takes camelCase (stockUsed). Reading the wrong one returns undefined,
+        // which would quietly zero every store's tally — the exact thing this
+        // whole function exists to protect. Both spellings, to be safe.
+        (d&&d.prizes||[]).forEach(function(p){
+          used[p.label] = (p.stock_used!=null ? p.stock_used : p.stockUsed) || 0;
+        });
+        var body=prizes.map(function(p){
+          var copy={}; for(var k in p) copy[k]=p[k];
+          copy.stockUsed = used[p.label] || 0;      // the TARGET store's own tally
+          return copy;
+        });
+        return fetch(API+"/admin/store/"+encodeURIComponent(id)+"/prizes",
+          {method:"PUT",headers:H(),body:JSON.stringify({prizes:body})})
+          .then(function(r){return r.json();})
+          .then(function(res){ if(res&&res.ok) done++; else failed.push(id); });
+      })
+      .catch(function(){ failed.push(id); })
+      .then(function(){
+        msg("p-msg","Copying… "+(i+1)+" of "+targets.length,true);
+        next(i+1);
+      });
+  }
+  next(0);
 };
 
 // ── prize usage ──
