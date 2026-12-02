@@ -234,6 +234,7 @@
           <div class="tab" data-t="legal">⚖️ Legal &amp; docs</div>
           <div class="tab" data-t="crules">🏆 Competition rules</div>
           <div class="tab" data-t="audit" id="tab-audit">Audit log</div>
+          <div class="tab" data-t="keep" id="tab-keep">💾 Backups &amp; records</div>
         </div>
       </div>
     </div>
@@ -396,6 +397,12 @@
       </table>
       <button class="btn alt sm" id="p-add" style="margin-top:10px;">+ Add prize</button>
       <button class="btn" id="p-save">Save prizes</button>
+      <button class="btn alt" id="p-copy-all" style="margin-top:10px;">Copy these prizes to every store</button>
+      <div class="hint" style="margin-top:6px;">
+        Sets up every other store with exactly this prize list, so you only have to
+        build it once. Each store keeps its own <b>used</b> counts — nobody's stock
+        tally is reset. Change whatever you like per store afterwards.
+      </div>
       <div class="msg" id="p-msg"></div>
     </div>
 
@@ -1003,9 +1010,61 @@
       </div>
       <div style="overflow:auto;max-height:60vh;">
         <table id="entries-tbl">
-          <thead><tr><th>When</th><th>Store</th><th>Name</th><th>Phone</th><th>Email</th><th>Basket</th><th>Receipt</th><th>Prize</th><th>Type</th><th>Mktg</th></tr></thead>
+          <thead><tr><th>When</th><th>Store</th><th>Name</th><th>Phone</th><th>Email</th><th>Basket</th><th>Receipt</th><th>Prize</th><th>Type</th><th>Mktg</th><th></th></tr></thead>
           <tbody></tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- BACKUPS & RECORDS -->
+    <div class="card pane hidden" id="pane-keep">
+      <div class="sub" style="margin:0 0 10px;">
+        Everything the business has to be able to produce later. Head office only.
+      </div>
+      <div id="keep-warn" class="hidden" style="border-left:3px solid var(--red);padding:10px 12px;margin-bottom:14px;background:rgba(255,90,77,.08);">
+        <b style="color:var(--red);">Not safe yet.</b> <span id="keep-warn-txt"></span>
+      </div>
+
+      <h3 style="margin:0 0 4px;">Daily database backups</h3>
+      <div class="hint" style="margin:0 0 8px;">
+        A copy of the wallet database — loyalty cards, vouchers, stamps and every redemption.
+        Taken automatically once a day. Oldest are pruned; <span id="keep-n">30</span> are kept.
+      </div>
+      <div class="storebar" style="margin-bottom:8px;">
+        <button class="btn alt sm" id="keep-refresh">Refresh</button>
+        <button class="btn alt sm" id="keep-now">Back up now</button>
+        <span class="hint" id="keep-where"></span>
+      </div>
+      <table id="keep-tbl"><thead><tr><th>When</th><th>File</th><th>Size</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="msg" id="keep-msg"></div>
+
+      <h3 style="margin:22px 0 4px;">Audit trail</h3>
+      <div class="hint" style="margin:0 0 8px;">
+        Every admin action, hash-chained — a changed or deleted line is detectable.
+        <span id="keep-audit-n"></span>
+      </div>
+      <div class="storebar" style="margin-bottom:0;">
+        <button class="btn alt sm" id="keep-audit-dl">Download audit log</button>
+        <button class="btn alt sm" id="keep-audit-check">Check it has not been tampered with</button>
+        <span class="hint" id="keep-audit-msg"></span>
+      </div>
+
+      <h3 style="margin:22px 0 4px;">Full data export</h3>
+      <div class="hint" style="margin:0 0 8px;">
+        Everything in the database: spins, corrections, voided entries, stores, odds, reviews.
+        The JSON is the complete archive; the CSVs are for opening in Excel.
+      </div>
+      <div class="storebar" style="margin-bottom:8px;">
+        <button class="btn sm" id="keep-export-all">Download everything (JSON)</button>
+        <span class="hint">One file, nothing left out. This is the one to keep.</span>
+      </div>
+      <div id="keep-csvs" class="hint" style="line-height:2.2;"></div>
+
+      <div class="hint" style="margin-top:20px;border-top:1px solid var(--line);padding-top:12px;">
+        <b>Keep these somewhere that is not Render.</b> A backup that lives only on the
+        same service as the thing it is backing up protects you against a mistake,
+        not against losing the account. Download the JSON export monthly and put it
+        wherever your business records already live.
       </div>
     </div>
 
@@ -1128,6 +1187,7 @@ document.querySelectorAll(".tab").forEach(function(t){
     if(t.dataset.t==="crules")loadRules();
     if(t.dataset.t==="entries")loadEntries();
     if(t.dataset.t==="audit")loadAudit();
+    if(t.dataset.t==="keep")loadKeep();
     if(t.dataset.t==="live")loadLive(); else stopLiveTimer();
     // Called from inside the existing handler rather than from a listener of
     // their own, so it always runs AFTER .on has been moved. A separate
@@ -2331,8 +2391,10 @@ function recalcOdds(){
   });
 }
 document.getElementById("p-add").onclick=function(){addRow({});};
-document.getElementById("p-save").onclick=function(){
-  if(!currentStore)return;
+
+// Read the table into the shape the server wants. Shared by "Save prizes" and
+// "Copy to every store" so the two can never drift apart.
+function collectPrizes(){
   var prizes=[];
   document.querySelectorAll("#prizes-tbl tbody tr").forEach(function(tr){
     var c=tr.children;
@@ -2349,6 +2411,12 @@ document.getElementById("p-save").onclick=function(){
       imageUrl:c[0].querySelector(".wimg-url").value||"",
       wedgeColor:(tr.querySelector(".w-color")||{}).value||""});
   });
+  return prizes;
+}
+
+document.getElementById("p-save").onclick=function(){
+  if(!currentStore)return;
+  var prizes=collectPrizes();
   if(!prizes.length){msg("p-msg","Add at least one prize.");return;}
   if(!prizes.some(function(p){return p.type==="lose";})){
     if(!confirm("No losing wedge configured — every spin will win. Continue?"))return;
@@ -2358,6 +2426,77 @@ document.getElementById("p-save").onclick=function(){
     .then(function(r){return r.json();})
     .then(function(d){msg("p-msg",d.ok?"Prizes saved ✓":(d.error||"Save failed"),d.ok);})
     .catch(function(){msg("p-msg","Network error");});
+};
+
+// ── Copy this prize list to every other store ───────────────────────────
+//
+// Building the same nine wedges by hand thirteen times is how typos get into
+// odds, so this does it once.
+//
+// The one thing it must not do is carry THIS store's "used" counts across.
+// stockUsed is how many of a prize a shop has already given away, so stamping
+// Athlone's tally onto Epping would either wipe Epping's record or hand it a
+// stock count it never used. So each store is read first and its own used
+// counts are kept, matched on the wedge label; a wedge the store has never
+// had starts at zero. Nothing else about the target store is touched.
+document.getElementById("p-copy-all").onclick=function(){
+  if(!currentStore){msg("p-msg","Pick a store first.");return;}
+  var prizes=collectPrizes();
+  if(!prizes.length){msg("p-msg","Add at least one prize before copying.");return;}
+  if(!prizes.some(function(p){return p.type==="lose";})){
+    if(!confirm("No losing wedge configured — every spin will win at every store. Continue?"))return;
+  }
+
+  var targets=(stores||[]).filter(function(s){return s.store_id!==currentStore.store_id;});
+  if(!targets.length){msg("p-msg","There are no other stores to copy to.");return;}
+
+  var names=targets.map(function(s){return "  • "+s.store_id;}).join("\n");
+  if(!confirm(
+      "Give these "+prizes.length+" prizes to "+targets.length+" store(s)?\n\n"+names+
+      "\n\nThis REPLACES the prize list at each of them.\n"+
+      "Their used counts are kept. "+currentStore.store_id+" is not changed."))return;
+
+  var done=0, failed=[];
+  msg("p-msg","Copying to "+targets.length+" stores…",true);
+
+  // One store at a time, so a slow engine cannot have fourteen writes land at once.
+  function next(i){
+    if(i>=targets.length){
+      var txt=done+" of "+targets.length+" stores updated";
+      if(failed.length) txt+=" — failed: "+failed.join(", ");
+      msg("p-msg",txt+(failed.length?"":" ✓"),!failed.length);
+      if(currentStore) loadPrizes(currentStore.store_id);
+      return;
+    }
+    var id=targets[i].store_id;
+    fetch(API+"/admin/store/"+encodeURIComponent(id)+"/prizes",{headers:H()})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        var used={};
+        // The API hands prizes back in snake_case (stock_used) while the PUT
+        // takes camelCase (stockUsed). Reading the wrong one returns undefined,
+        // which would quietly zero every store's tally — the exact thing this
+        // whole function exists to protect. Both spellings, to be safe.
+        (d&&d.prizes||[]).forEach(function(p){
+          used[p.label] = (p.stock_used!=null ? p.stock_used : p.stockUsed) || 0;
+        });
+        var body=prizes.map(function(p){
+          var copy={}; for(var k in p) copy[k]=p[k];
+          copy.stockUsed = used[p.label] || 0;      // the TARGET store's own tally
+          return copy;
+        });
+        return fetch(API+"/admin/store/"+encodeURIComponent(id)+"/prizes",
+          {method:"PUT",headers:H(),body:JSON.stringify({prizes:body})})
+          .then(function(r){return r.json();})
+          .then(function(res){ if(res&&res.ok) done++; else failed.push(id); });
+      })
+      .catch(function(){ failed.push(id); })
+      .then(function(){
+        msg("p-msg","Copying… "+(i+1)+" of "+targets.length,true);
+        next(i+1);
+      });
+  }
+  next(0);
 };
 
 // ── prize usage ──
@@ -2498,11 +2637,99 @@ function renderEntries(){
       if(mb) mb.onclick=loadMoreEntries;
     }
     var tb=document.querySelector("#entries-tbl tbody");
+    var canEdit = (role==="super");
     tb.innerHTML=rows.map(function(e){
       return "<tr><td>"+esc(sast(e.ts))+"</td><td>"+esc(e.store_id)+"</td><td>"+esc(e.name||"")+" "+esc(e.surname||"")+
         "</td><td>"+esc(e.phone)+"</td><td>"+esc(e.email||"")+"</td><td>R"+esc(e.basket)+"</td><td>"+esc(e.receipt)+"</td><td>"+
-        esc(e.prize_label)+"</td><td>"+esc(e.prize_type)+"</td><td>"+(e.marketing?"yes":"no")+"</td></tr>";
-    }).join("")||"<tr><td colspan=10>No entries match these filters.</td></tr>";
+        esc(e.prize_label)+"</td><td>"+esc(e.prize_type)+"</td><td>"+(e.marketing?"yes":"no")+"</td><td>"+
+        (canEdit ? '<button class="btn alt sm e-fix" data-id="'+esc(e.id)+'">Fix</button>' : '')+"</td></tr>";
+    }).join("")||"<tr><td colspan=11>No entries match these filters.</td></tr>";
+
+    Array.prototype.forEach.call(tb.querySelectorAll(".e-fix"), function(b){
+      b.onclick=function(){ openEntryFix(b.getAttribute("data-id"), b); };
+    });
+}
+
+// ── Correcting one entry ──────────────────────────────────────────────
+// Opens underneath the row rather than in a dialog, so the row it belongs to
+// stays visible while you type — the whole point is comparing against what is
+// already there.
+//
+// Only the basket and the receipt are offered. The prize and the outcome are
+// shown as plain text and cannot be edited anywhere in this console: changing
+// what somebody won after the fact is the one correction that would make the
+// whole system untrustworthy.
+function openEntryFix(id, btn){
+  var tr = btn.closest("tr");
+  var existing = document.getElementById("fixrow");
+  var wasMine = existing && existing.getAttribute("data-for")===String(id);
+  if(existing) existing.parentNode.removeChild(existing);
+  if(wasMine) return;                                  // second click closes it
+
+  var e = (lastEntries.filter(function(x){return String(x.id)===String(id);})[0])||{};
+  var r = document.createElement("tr");
+  r.id="fixrow"; r.setAttribute("data-for",String(id));
+  r.innerHTML =
+    '<td colspan="11" style="background:#140e09;">'+
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">'+
+        '<div><div class="hint" style="margin:0 0 4px;">Basket (R)</div>'+
+          '<input id="fx-basket" value="'+esc(e.basket==null?"":e.basket)+'" style="width:110px;"></div>'+
+        '<div><div class="hint" style="margin:0 0 4px;">Receipt / slip no.</div>'+
+          '<input id="fx-receipt" value="'+esc(e.receipt||"")+'" style="width:140px;"></div>'+
+        '<div style="flex:1;min-width:220px;"><div class="hint" style="margin:0 0 4px;">Reason (required — kept forever)</div>'+
+          '<input id="fx-reason" placeholder="e.g. cashier typed R20000 instead of R200"></div>'+
+        '<button class="btn sm" id="fx-save">Save correction</button>'+
+        '<button class="btn alt sm" id="fx-void" style="border-color:var(--red);color:var(--red);">Void entry</button>'+
+      '</div>'+
+      '<div class="hint" style="margin-top:8px;">Prize <b>'+esc(e.prize_label||"—")+'</b> ('+esc(e.prize_type||"—")+
+        ') cannot be changed. Voiding removes the entry from every report and total; '+
+        'a voucher already in the customer\'s wallet is not cancelled by it.</div>'+
+      '<div class="msg" id="fx-msg"></div>'+
+      '<div class="hint" id="fx-hist" style="margin-top:6px;"></div>'+
+    '</td>';
+  tr.parentNode.insertBefore(r, tr.nextSibling);
+
+  fetch(API+"/admin/entry/"+encodeURIComponent(id)+"/history",{headers:H()})
+    .then(function(x){return x.json();})
+    .then(function(d){
+      if(!d.ok||!d.history||!d.history.length)return;
+      document.getElementById("fx-hist").innerHTML="<b>Previous corrections:</b> "+
+        d.history.map(function(h){
+          return esc(sast(h.ts))+" · "+esc(h.field)+" "+esc(h.old_value)+" → "+esc(h.new_value)+
+                 " ("+esc(h.reason)+")";
+        }).join(" &nbsp;|&nbsp; ");
+    }).catch(function(){});
+
+  document.getElementById("fx-save").onclick=function(){
+    var reason=document.getElementById("fx-reason").value.trim();
+    if(!reason){msg("fx-msg","Give a reason — it is kept with the change.");return;}
+    fetch(API+"/admin/entry/"+encodeURIComponent(id),{method:"PATCH",headers:H(),
+      body:JSON.stringify({basket:document.getElementById("fx-basket").value.trim(),
+                           receipt:document.getElementById("fx-receipt").value.trim(),
+                           reason:reason})})
+      .then(function(x){return x.json();})
+      .then(function(d){
+        if(!d.ok){msg("fx-msg",d.error||"Could not save");return;}
+        msg("fx-msg",d.changed.length?("Corrected: "+d.changed.join(", ")+" ✓"):"Nothing was different.",true);
+        if(d.changed.length) setTimeout(loadEntries,700);
+      }).catch(function(){msg("fx-msg","Network error");});
+  };
+
+  document.getElementById("fx-void").onclick=function(){
+    var reason=document.getElementById("fx-reason").value.trim();
+    if(!reason){msg("fx-msg","Give a reason before voiding.");return;}
+    if(!confirm("Void this entry?\n\nIt comes out of every report, total and forecast.\n"+
+                "The full record is kept and can still be looked at.\n\n"+
+                "A voucher already in the customer's wallet is NOT cancelled."))return;
+    fetch(API+"/admin/entry/"+encodeURIComponent(id)+"/void",{method:"POST",headers:H(),
+      body:JSON.stringify({reason:reason})})
+      .then(function(x){return x.json();})
+      .then(function(d){
+        if(!d.ok){msg("fx-msg",d.error||"Could not void");return;}
+        msg("fx-msg",d.voucherNote||"Entry voided ✓",true);
+        setTimeout(loadEntries,900);
+      }).catch(function(){msg("fx-msg","Network error");});
+  };
 }
 document.getElementById("e-refresh").onclick=loadEntries;
 // Changing the date range re-queries the server; outcome/search filter locally.
@@ -2542,6 +2769,98 @@ document.getElementById("e-csv").onclick=function(){
     a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
     a.download="soul-spin-entries-"+new Date().toISOString().slice(0,10)+".csv";a.click();
   }, function(n,total){ btn.textContent="Collecting "+n+" of "+total+"…"; });
+};
+
+// ── Backups & records ────────────────────────────────────────────────
+// Every download here goes through fetch and a Blob rather than a plain
+// link: these endpoints need the Authorization header, and a bare <a href>
+// cannot carry one — it would just download a 401 page named .db and look
+// like a corrupted backup.
+function dl(url, filename, msgId){
+  msg(msgId,"Preparing…",true);
+  fetch(API+url,{headers:H()})
+    .then(function(r){ if(!r.ok) throw new Error("Server said "+r.status); return r.blob(); })
+    .then(function(b){
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(b); a.download=filename; a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+      msg(msgId,"Downloaded ✓",true);
+    })
+    .catch(function(e){ msg(msgId,e.message||"Download failed"); });
+}
+
+function loadKeep(){
+  msg("keep-msg","Loading…",true);
+  fetch(API+"/admin/backups",{headers:H()})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(!d.ok){msg("keep-msg",d.error||"Could not load");return;}
+      msg("keep-msg","");
+      document.getElementById("keep-n").textContent=d.keep;
+      document.getElementById("keep-where").innerHTML =
+        "Saved to <code>"+esc(d.backupDir)+"</code> — "+
+        (d.backupsDurable?'<span style="color:var(--green);">kept safely</span>'
+                         :'<span style="color:var(--red);">disposable</span>');
+      document.getElementById("keep-audit-n").textContent =
+        d.auditLines ? ("Currently "+d.auditLines.toLocaleString("en-ZA")+" entries.") : "No entries yet.";
+
+      var warn=document.getElementById("keep-warn");
+      if(d.warning){ warn.classList.remove("hidden");
+        document.getElementById("keep-warn-txt").textContent=d.warning; }
+      else warn.classList.add("hidden");
+
+      var tb=document.querySelector("#keep-tbl tbody");
+      tb.innerHTML=(d.backups||[]).map(function(b){
+        return "<tr><td>"+esc(sast(b.made))+"</td><td><code>"+esc(b.file)+"</code></td><td>"+
+          Math.round(b.bytes/1024).toLocaleString("en-ZA")+" KB</td>"+
+          '<td><button class="btn alt sm keep-dl" data-f="'+esc(b.file)+'">Download</button></td></tr>';
+      }).join("")||"<tr><td colspan=4>No backups yet. Press <b>Back up now</b> to make the first one.</td></tr>";
+      Array.prototype.forEach.call(tb.querySelectorAll(".keep-dl"),function(btn){
+        btn.onclick=function(){ var f=btn.getAttribute("data-f");
+          dl("/admin/backups/"+encodeURIComponent(f), f, "keep-msg"); };
+      });
+    })
+    .catch(function(){msg("keep-msg","Cannot reach the server.");});
+
+  fetch(API+"/admin/export",{headers:H()})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(!d.ok)return;
+      document.getElementById("keep-csvs").innerHTML =
+        "Individual tables as CSV: " + (d.tables||[]).map(function(t){
+          return '<a href="#" class="keep-csv" data-t="'+esc(t)+'">'+esc(t)+'</a>';
+        }).join(" &nbsp;·&nbsp; ");
+      Array.prototype.forEach.call(document.querySelectorAll(".keep-csv"),function(a){
+        a.onclick=function(e){ e.preventDefault(); var t=a.getAttribute("data-t");
+          dl("/admin/export/"+encodeURIComponent(t)+".csv",
+             t+"-"+new Date().toISOString().slice(0,10)+".csv","keep-msg"); };
+      });
+    }).catch(function(){});
+}
+
+document.getElementById("keep-refresh").onclick=loadKeep;
+document.getElementById("keep-now").onclick=function(){
+  var b=this; b.disabled=true; msg("keep-msg","Backing up…",true);
+  fetch(API+"/admin/backups/run",{method:"POST",headers:H()})
+    .then(function(r){return r.json();})
+    .then(function(d){ b.disabled=false;
+      if(!d.ok){msg("keep-msg",d.error||"Backup failed");return;}
+      msg("keep-msg","Backup made ✓",true); loadKeep(); })
+    .catch(function(){ b.disabled=false; msg("keep-msg","Network error"); });
+};
+document.getElementById("keep-audit-dl").onclick=function(){
+  dl("/admin/audit/download","soulspin-audit-"+new Date().toISOString().slice(0,10)+".log","keep-audit-msg");
+};
+document.getElementById("keep-audit-check").onclick=function(){
+  msg("keep-audit-msg","Checking…",true);
+  fetch(API+"/admin/audit/verify",{headers:H()})
+    .then(function(r){return r.json();})
+    .then(function(d){ msg("keep-audit-msg",
+      (d.ok?"✓ ":"⚠ ")+(d.note||"")+(d.records!=null?(" ("+d.records+" records)"):""), !!d.ok); })
+    .catch(function(){msg("keep-audit-msg","Could not check");});
+};
+document.getElementById("keep-export-all").onclick=function(){
+  dl("/admin/export/all","soulspin-data-"+new Date().toISOString().slice(0,10)+".json","keep-msg");
 };
 
 // ── audit ──
