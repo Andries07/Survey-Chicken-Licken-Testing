@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soul Spin — Official Competition Rules</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&display=swap');
+  :root{--fire:#F15F23;--gold:#FFC907;--ink:#241206;--muted:#6b5844;--line:#eadfd2;--paper:#fff;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Barlow',-apple-system,sans-serif;color:var(--ink);background:#faf5ee;line-height:1.6;}
+  .top{background:var(--fire);color:#fff;padding:26px 20px;text-align:center;}
+  .top h1{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:1px;line-height:1.05;}
+  .top .sub{font-size:13px;opacity:.93;margin-top:6px;text-transform:uppercase;letter-spacing:2px;}
+  .wrap{max-width:820px;margin:0 auto;padding:24px 20px 70px;}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:30px 28px;
+        box-shadow:0 6px 24px rgba(0,0,0,.05);}
+  h2{font-family:'Bebas Neue',sans-serif;font-size:23px;letter-spacing:.5px;color:var(--fire);
+     margin:26px 0 8px;border-bottom:2px solid var(--line);padding-bottom:4px;}
+  h2:first-of-type{margin-top:0;}
+  h3{font-size:15px;margin:14px 0 6px;color:var(--ink);}
+  p,li{font-size:14.5px;margin-bottom:9px;}
+  ul,ol{margin:0 0 10px 22px;}
+  b{color:var(--ink);}
+  table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:14px;}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;}
+  th{background:#fdf3ea;color:var(--ink);font-weight:700;}
+  .fill{background:#fff3cd;border:1px dashed #d9a400;border-radius:4px;padding:1px 6px;
+        font-weight:700;color:#8a6d00;}
+  .note{background:rgba(241,95,35,.07);border:1px solid var(--fire);border-radius:10px;
+        padding:14px 16px;margin:18px 0;font-size:13.5px;}
+  .legal{background:#f6f6f6;border-left:4px solid #999;padding:12px 15px;margin:14px 0;font-size:13px;color:#444;}
+  .meta{font-size:12.5px;color:var(--muted);margin-top:8px;}
+  .toolbar{max-width:820px;margin:18px auto 0;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap;}
+  .btn{background:var(--fire);color:#fff;border:0;border-radius:9px;padding:11px 20px;
+       font-weight:700;font-size:14px;cursor:pointer;}
+  .btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line);}
+  footer{text-align:center;font-size:12px;color:var(--muted);margin-top:20px;}
+  a{color:var(--fire);}
+  @media print{
+    body{background:#fff;}
+    .toolbar,.note{display:none!important;}
+    .card{border:0;box-shadow:none;padding:0;}
+    .top{background:#F15F23!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    h2{break-after:avoid;} table,ul,ol{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>Official Competition Rules</h1>
+  <div class="sub">Soul Spin &middot; Chicken Licken&reg;</div>
+</div>
+
+<div class="toolbar">
+  <button class="btn" onclick="window.print()">🖨️ Save as PDF / Print</button>
+  <span class="meta" style="align-self:center;">Tip: open this page with <code>?store=CL-002</code> to auto-fill the store's details.</span>
+</div>
+
+<div class="wrap">
+  <div class="card">
+
+    <p class="meta">Version <span class="fill">[VERSION]</span> &middot; Effective from <span class="fill">[EFFECTIVE DATE]</span> &middot;
+       Last updated <span class="fill">[DATE]</span></p>
+
+    <div class="note">
+      <b>How to use this template.</b> Replace every highlighted <span class="fill">[placeholder]</span> with the
+      store's real details, then save as PDF. These rules must be available <b>free of charge</b> to any entrant who
+      asks (Consumer Protection Act, s36). Keep a signed copy on file and display a notice in-store saying where the
+      full rules can be found. Have an attorney review the final wording before you run the competition.
+    </div>
+
+    <h2>1. Promoter</h2>
+    <table>
+      <tr><th style="width:38%">Trading name</th><td><span class="fill" data-k="tradingName">[TRADING NAME]</span></td></tr>
+      <tr><th>Legal entity &amp; registration no.</th><td><span class="fill" data-k="entityReg">[LEGAL ENTITY NAME &amp; REGISTRATION NUMBER]</span></td></tr>
+      <tr><th>Trading address</th><td><span class="fill" data-k="address">[STORE / BUSINESS ADDRESS]</span></td></tr>
+      <tr><th>Contact email</th><td><span class="fill" data-k="email">[EMAIL]</span></td></tr>
+      <tr><th>Contact phone</th><td><span class="fill" data-k="phone">[PHONE]</span></td></tr>
+      <tr><th>Information Officer (POPIA)</th><td><span class="fill" data-k="infoOfficer">[NAME]</span></td></tr>
+    </table>
+    <p>The Promoter is solely responsible for this competition. The Soul Spin technology is supplied by
+       <b>Neuman Solutions (Pty) Ltd</b>, which is <b>not</b> the promoter, does not run the competition and does not
+       fund or award prizes. Chicken Licken&reg; and related marks belong to Golden Fried Chicken (Pty) Ltd and are
+       used under permission.</p>
+
+    <h2>2. Participating store(s) and competition period</h2>
+    <table>
+      <tr><th style="width:38%">Participating store(s)</th><td><span class="fill">[STORE NAME(S) / STORE ID(S)]</span></td></tr>
+      <tr><th>Competition starts</th><td><span class="fill">[START DATE]</span> at <span class="fill">[TIME]</span></td></tr>
+      <tr><th>Competition ends</th><td><span class="fill">[END DATE]</span> at <span class="fill">[TIME]</span></td></tr>
+      <tr><th>Grand prize draw date (if any)</th><td><span class="fill">[DRAW DATE]</span></td></tr>
+    </table>
+    <p>Entries received outside this period do not qualify. The Promoter may end or extend the competition for good
+       reason; any change will be published in-store and on the rules page.</p>
+
+    <h2>3. Who may enter</h2>
+    <ul>
+      <li>Natural persons aged <b>18 years or older</b> who are resident in the Republic of South Africa.</li>
+      <li>Entrants must provide a valid South African mobile number and email address.</li>
+      <li><b>Excluded:</b> directors, members, partners, employees, agents and consultants of the Promoter, of Golden
+          Fried Chicken (Pty) Ltd, of Neuman Solutions (Pty) Ltd, of any supplier of goods or services relating to
+          this competition, and the spouse, life partner, parent, child, sibling, business partner or associate of
+          any of them.</li>
+      <li>One loyalty account per person. The Promoter may link entries that share a phone number or email address.</li>
+    </ul>
+
+    <h2>4. How to enter</h2>
+    <ol>
+      <li>Make a qualifying purchase of <span class="fill">[R AMOUNT]</span> or more in a single transaction at a
+          participating store.</li>
+      <li>On the in-store Soul Spin tablet, enter your name, surname, email address, mobile number, the
+          <b>receipt total</b> and the <b>receipt number</b>.</li>
+      <li>A staff member verifies the till slip and approves the entry with their staff PIN.</li>
+      <li>Tick the consent box, then spin the wheel. Your result is shown immediately.</li>
+    </ol>
+    <p>Each till slip may be used <b>once only</b>. Entry limits per person may apply; any limit in force is displayed on the entry screen at the time of entry.
+       Illegible, altered, duplicated or fraudulent till slips are rejected.</p>
+
+    <h2>5. Free entry route (no purchase necessary)</h2>
+    <div class="legal">
+      Section 36 of the Consumer Protection Act prohibits requiring consideration to enter a promotional competition,
+      other than the ordinary price of goods. A genuine free-entry route must therefore be offered and must be no
+      more burdensome than the paid route.
+    </div>
+    <p>You may enter <b>without making a purchase</b>. Hand in or post a clearly written entry containing your full
+       name, mobile number, email address and the words &ldquo;Soul Spin Free Entry&rdquo; to:
+       <span class="fill">[FREE ENTRY ADDRESS / IN-STORE ENTRY BOX LOCATION]</span>, or email
+       <span class="fill">[FREE ENTRY EMAIL]</span>. Free entries receive the same chance of winning as paid entries
+       and are subject to the same limits and these same rules. Free entries must be received within the competition
+       period.</p>
+
+    <h2>6. Prizes</h2>
+    <p>The prizes available at this store, their value and the number available are:</p>
+    <table>
+      <tr><th style="width:62%">Prize</th><th>Approximate value (incl. VAT)</th></tr>
+      <tr><td><span class="fill">[PRIZE 1]</span></td><td><span class="fill">[R VALUE]</span></td></tr>
+      <tr><td><span class="fill">[PRIZE 2]</span></td><td><span class="fill">[R VALUE]</span></td></tr>
+      <tr><td><span class="fill">[PRIZE 3]</span></td><td><span class="fill">[R VALUE]</span></td></tr>
+      <tr><td>Non-winning outcome (&ldquo;Ag shame &mdash; try again&rdquo;)</td><td>&mdash;</td></tr>
+    </table>
+    <p class="meta">All prizes are subject to availability. Once a prize is fully allocated it can no longer be won.</p>
+    <ul>
+      <li>Prizes are <b>not transferable</b> and <b>cannot be exchanged for cash</b>.</li>
+      <li>Instant-win vouchers must be redeemed at the store where they were won (or another store owned by the same
+          franchisee, where indicated) within <span class="fill">[NUMBER]</span> days. Expired vouchers are forfeited.</li>
+      <li>The Promoter may substitute any prize with one of equal or greater value.</li>
+      <li>No entrant is required to pay anything to receive a prize.</li>
+    </ul>
+
+    <h2>7. Loyalty stamps</h2>
+    <ul>
+      <li>Every qualifying spin earns one loyalty stamp. <span class="fill">[NUMBER]</span> stamps completes a card
+          and unlocks the loyalty reward: <span class="fill">[REWARD]</span>.</li>
+      <li><b>Stamps expire.</b> A card must be completed within <span class="fill">[NUMBER]</span> days of the
+          <b>first</b> stamp on that card. If it is not completed in time, all stamps on that card expire and reset
+          to zero, and the entrant begins a new card.</li>
+      <li>Completing a card starts a fresh card with a new validity period.</li>
+      <li>Stamps and loyalty rewards have no cash value and are not transferable.</li>
+    </ul>
+
+    <h2>8. Grand prize draw (if applicable)</h2>
+    <table>
+      <tr><th style="width:38%">Competition title</th><td><span class="fill">[TITLE]</span></td></tr>
+      <tr><th>Grand prize &amp; value</th><td><span class="fill">[PRIZE]</span> &mdash; <span class="fill">[R VALUE]</span></td></tr>
+      <tr><th>How entries are earned</th><td>By landing the &ldquo;Draw&rdquo; wedge on the wheel during the competition period</td></tr>
+      <tr><th>Draw date, time and place</th><td><span class="fill">[DATE, TIME, VENUE]</span></td></tr>
+      <tr><th>Independent person overseeing the draw</th><td><span class="fill">[NAME &amp; CAPACITY — e.g. auditor, accountant or attorney]</span></td></tr>
+    </table>
+    <div class="legal">
+      The Consumer Protection Act requires that the draw be conducted under the supervision of an independent person
+      (such as an auditor, accountant or attorney) who certifies that it was fair. Name that person above and keep
+      their written certification on file.
+    </div>
+    <p>One winner is selected at random by the system from all qualifying entrants (unique entrants whose entries
+       fall within the competition dates). The draw is final and no correspondence will be entered into.</p>
+
+    <h2>9. How winners are determined</h2>
+    <ul>
+      <li><b>Instant prizes:</b> determined at the moment of the spin by a computerised random selection process
+          applied consistently to every entrant, subject to prize availability.</li>
+      <li><b>Grand prize:</b> drawn at random from qualifying entrants on the draw date, as set out above.</li>
+      <li>The Promoter keeps a secure record of every entry, result and prize redemption, retained for three (3)
+          years and available on lawful request.</li>
+    </ul>
+
+    <h2>10. Notifying and announcing winners</h2>
+    <ul>
+      <li>Instant-win results are shown on screen immediately and emailed to the entrant.</li>
+      <li>Grand prize winners are contacted on the mobile number and email provided within
+          <span class="fill">[NUMBER]</span> days of the draw.</li>
+      <li>If a winner cannot be reached, or does not claim within <span class="fill">[NUMBER]</span> days, the prize
+          may be forfeited and redrawn.</li>
+      <li>Results will be made available at <span class="fill">[WHERE RESULTS ARE PUBLISHED]</span>.</li>
+      <li>The Promoter may require proof of identity and age before handing over a prize.</li>
+      <li>A winner may be asked, but cannot be required, to take part in publicity. Consent is obtained separately.</li>
+    </ul>
+
+    <h2>11. Personal information (POPIA)</h2>
+    <p>Personal information is processed in accordance with the Protection of Personal Information Act, 2013 and the
+       Soul Spin <a href="privacy-notice.html">Privacy Notice</a>, which forms part of these rules. The Promoter is
+       the Responsible Party; Neuman Solutions (Pty) Ltd acts as Operator under a written agreement. Competition
+       records are retained for at least <b>three (3) years</b> as required by the Consumer Protection Act, and are
+       then deleted or anonymised.</p>
+
+    <h2>12. Fair play</h2>
+    <p>The Promoter may disqualify any entry that is fraudulent, uses a false, altered or re-used till slip, or
+       attempts to manipulate or automate the system. The Promoter's decision on eligibility is final.</p>
+
+    <h2>13. Liability</h2>
+    <p>To the maximum extent permitted by law, and subject always to the Consumer Protection Act, the Promoter,
+       Golden Fried Chicken (Pty) Ltd and Neuman Solutions (Pty) Ltd are not liable for any indirect or consequential
+       loss arising from participation in this competition or the use or acceptance of a prize. Nothing in these
+       rules excludes liability for death or personal injury caused by negligence, for fraud, or any liability that
+       cannot lawfully be excluded.</p>
+
+    <h2>14. Availability of these rules</h2>
+    <p>These rules are available <b>free of charge</b> to any entrant on request. Ask a staff member in-store for a
+       copy, or email <span class="fill" data-k="email">[EMAIL]</span>. A notice at the point of entry tells entrants
+       that the full rules are available free of charge on request.</p>
+
+    <h2>15. General</h2>
+    <ul>
+      <li>These rules are governed by the laws of the Republic of South Africa.</li>
+      <li>If any clause is found unenforceable, the remaining clauses continue to apply.</li>
+      <li>The Promoter may amend these rules for good reason; the current version is always the one published here.</li>
+    </ul>
+
+    <h2>16. Acceptance</h2>
+    <p>By entering, you confirm that you have read, understood and accept these rules.</p>
+    <table style="margin-top:14px;">
+      <tr><th style="width:38%">Signed for the Promoter</th><td style="height:52px;"></td></tr>
+      <tr><th>Full name &amp; capacity</th><td><span class="fill">[NAME, CAPACITY]</span></td></tr>
+      <tr><th>Date</th><td><span class="fill">[DATE]</span></td></tr>
+    </table>
+
+    <div class="note">
+      <b>Before you run the competition — checklist.</b>
+      <ul style="margin-top:8px;">
+        <li>Every <span class="fill">[placeholder]</span> replaced with real detail.</li>
+        <li>Prize table completed with actual prizes, values and quantities.</li>
+        <li>Free-entry route genuinely available and staff briefed on it.</li>
+        <li>Independent person named for the grand draw, with written certification kept.</li>
+        <li>Information Officer registered with the Information Regulator.</li>
+        <li>Reviewed and signed off by a South African attorney.</li>
+        <li>Copy kept on file; records retained for 3 years.</li>
+      </ul>
+    </div>
+
+  </div>
+  <footer>&copy; <span class="fill">[YEAR]</span> <span class="fill" data-k="tradingName">[TRADING NAME]</span> &middot;
+          Soul Spin platform by Neuman Solutions (Pty) Ltd</footer>
+</div>
+
+<script>
+// Auto-fill the Promoter details for a given store: open with ?store=CL-002
+(function(){
+  var API = "https://soul-spin.onrender.com";
+  var store = new URLSearchParams(location.search).get("store");
+  if(!store) return;                       // no store → leave placeholders for manual completion
+  fetch(API + "/legal?store=" + encodeURIComponent(store))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(!d || !d.success || !d.legal) return;
+      var L = d.legal;
+      var map = {
+        tradingName: L.tradingName || d.storeName || "",
+        entityReg:   L.regNo ? (L.entity + " (Reg. " + L.regNo + ")") : (L.entity || ""),
+        infoOfficer: L.infoOfficer || "",
+        email:       L.email || "",
+        phone:       L.phone || "",
+        address:     L.address || ""
+      };
+      document.querySelectorAll("[data-k]").forEach(function(el){
+        var v = map[el.getAttribute("data-k")];
+        if(v){
+          el.textContent = v;
+          el.classList.remove("fill");
+          el.style.cssText = "background:none;border:none;color:inherit;padding:0;font-weight:700;";
+        }
+      });
+    })
+    .catch(function(){ /* leave placeholders */ });
+})();
+</script>
+
+<script>
+// soulspin-autoreturn: return to the wheel so it's always the resting screen.
+(function(){
+  var store=new URLSearchParams(location.search).get("store")||"";
+  var wheel="../01-wheel/index.html"+(store?("?store="+encodeURIComponent(store)):"");
+  var t; function go(){ location.href=wheel; }
+  function reset(){ clearTimeout(t); t=setTimeout(go, 90000); }
+  ["touchstart","touchmove","scroll","click","keydown","mousemove"].forEach(function(ev){
+    window.addEventListener(ev, reset, {passive:true}); });
+  reset();
+})();
+</script>
+</body>
+</html>
