@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soul Spin — Competition Rules Builder</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&display=swap');
+  :root{--fire:#F15F23;--gold:#FFC907;--ink:#241206;--muted:#6b5844;--line:#eadfd2;--paper:#fff;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Barlow',sans-serif;color:var(--ink);background:#f6f1ea;line-height:1.6;}
+
+  /* ---------- screen chrome ---------- */
+  .top{background:var(--fire);color:#fff;padding:22px 20px;text-align:center;}
+  .top h1{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;line-height:1.05;}
+  .top .sub{font-size:13px;opacity:.93;margin-top:4px;text-transform:uppercase;letter-spacing:2px;}
+  .wrap{max-width:900px;margin:0 auto;padding:20px 18px 60px;}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;
+         box-shadow:0 4px 18px rgba(0,0,0,.05);}
+  .panel h2{font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:.5px;color:var(--fire);
+            margin-bottom:4px;}
+  .panel .lead{font-size:13.5px;color:var(--muted);margin-bottom:14px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .grid.one{grid-template-columns:1fr;}
+  @media(max-width:640px){.grid{grid-template-columns:1fr;}}
+  label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;
+        color:var(--muted);margin-bottom:4px;}
+  input,textarea,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;
+        font-family:inherit;font-size:15px;color:var(--ink);background:#fffdfa;}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--fire);}
+  textarea{min-height:66px;resize:vertical;}
+  .field{margin-bottom:12px;}
+  .hint{font-size:12px;color:var(--muted);margin-top:3px;}
+  .btn{background:var(--fire);color:#fff;border:0;border-radius:10px;padding:13px 22px;font-weight:700;
+       font-size:15px;cursor:pointer;}
+  .btn.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line);}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px;}
+  .saved{font-size:12.5px;color:#2fa968;font-weight:600;}
+  .prizerow{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:8px;align-items:center;}
+  @media(max-width:640px){.prizerow{grid-template-columns:1fr;}}
+  .x{background:none;border:1.5px solid var(--line);border-radius:8px;width:38px;height:38px;cursor:pointer;
+     color:var(--muted);font-size:16px;}
+  .toggle{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;cursor:pointer;}
+  .toggle input{width:auto;}
+  .warn{background:rgba(241,95,35,.07);border:1px solid var(--fire);border-radius:10px;padding:13px 15px;
+        font-size:13.5px;margin-bottom:16px;}
+
+  /* ---------- the printable document ---------- */
+  #doc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:38px 34px;}
+  #doc h1{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--fire);letter-spacing:.5px;line-height:1.05;}
+  #doc .docsub{font-size:13px;color:var(--muted);margin-bottom:4px;}
+  #doc h3{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.5px;color:var(--fire);
+          margin:22px 0 7px;border-bottom:2px solid var(--line);padding-bottom:3px;}
+  #doc p,#doc li{font-size:14px;margin-bottom:8px;}
+  #doc ul,#doc ol{margin:0 0 10px 22px;}
+  #doc table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:13.5px;}
+  #doc th,#doc td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;}
+  #doc th{background:#fdf3ea;font-weight:700;}
+  #doc .sig{height:46px;}
+  .miss{background:#fff3cd;border-bottom:1px dashed #d9a400;color:#8a6d00;font-weight:700;padding:0 4px;}
+
+  @media print{
+    body{background:#fff;}
+    .top,.bar,.panel,.noprint{display:none!important;}
+    .wrap{max-width:none;padding:0;}
+    #doc{border:0;border-radius:0;padding:0;box-shadow:none;}
+    #doc h3{break-after:avoid;} table,ul,ol{break-inside:avoid;}
+    .miss{background:none;color:#000;border-bottom:1px solid #000;}
+    @page{margin:16mm;}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>Competition Rules Builder</h1>
+  <div class="sub">Soul Spin &middot; Chicken Licken&reg;</div>
+</div>
+
+<div class="wrap">
+
+  <div class="warn noprint">
+    <b>How this works.</b> Fill in the boxes below &mdash; the official rules document updates live underneath as you type.
+    When you're done, click <b>Print / Save as PDF</b>: only the document prints, not the form.
+    Your answers are saved in this browser, so you can close the page and come back.
+    <br><br>
+    <b>Keep a printed copy at the till.</b> The law requires the full rules to be available free of charge to any
+    customer who asks. Have an attorney review the wording before you run a competition.
+  </div>
+
+  <div class="bar noprint">
+    <button class="btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <button class="btn alt" id="clear">Clear form</button>
+    <span class="saved" id="savedmsg"></span>
+  </div>
+
+  <!-- ============ A. PROMOTER ============ -->
+  <div class="panel noprint">
+    <h2>A. Your business (the Promoter)</h2>
+    <div class="lead">This is the store running the competition &mdash; legally responsible for it.</div>
+    <div class="grid">
+      <div class="field"><label>Trading name</label><input id="f_trading" placeholder="e.g. Chicken Licken Highveld"></div>
+      <div class="field"><label>Legal entity name</label><input id="f_entity" placeholder="e.g. Highveld Chicken CC"></div>
+      <div class="field"><label>Company registration no.</label><input id="f_reg" placeholder="e.g. 2015/123456/23"></div>
+      <div class="field"><label>Information Officer (POPIA)</label><input id="f_officer" placeholder="Full name"></div>
+      <div class="field"><label>Contact email</label><input id="f_email" type="email" placeholder="privacy@yourstore.co.za"></div>
+      <div class="field"><label>Contact phone</label><input id="f_phone" placeholder="011 123 4567"></div>
+    </div>
+    <div class="field"><label>Trading address</label><input id="f_address" placeholder="Street, suburb, city, postal code"></div>
+  </div>
+
+  <!-- ============ B. COMPETITION ============ -->
+  <div class="panel noprint">
+    <h2>B. The competition</h2>
+    <div class="lead">When it runs and which store(s) take part.</div>
+    <div class="field"><label>Participating store(s)</label><input id="f_stores" placeholder="e.g. Chicken Licken Highveld (CL-002)"></div>
+    <div class="grid">
+      <div class="field"><label>Start date</label><input id="f_start" type="date"></div>
+      <div class="field"><label>End date</label><input id="f_end" type="date"></div>
+    </div>
+  </div>
+
+  <!-- ============ C. HOW TO ENTER ============ -->
+  <div class="panel noprint">
+    <h2>C. How customers enter</h2>
+    <div class="grid">
+      <div class="field"><label>Qualifying spend (R)</label><input id="f_qualify" type="number" placeholder="150"></div>
+      <div class="field"><label>Voucher must be redeemed within (days)</label><input id="f_vdays" type="number" placeholder="30"></div>
+    </div>
+    <div class="field">
+      <label>Free entry route (no purchase necessary) <span style="color:#c0392b">*required by law</span></label>
+      <input id="f_free" placeholder="e.g. Hand a written entry to the till, or email entries@yourstore.co.za">
+      <div class="hint">The law does not allow you to require a purchase to enter. Give a genuine free alternative.</div>
+    </div>
+  </div>
+
+  <!-- ============ D. PRIZES ============ -->
+  <div class="panel noprint">
+    <h2>D. Prizes</h2>
+    <div class="lead">What customers can win. (Prize values, odds and stock levels are deliberately not published.)</div>
+    <div id="prizes"></div>
+    <button class="btn alt" id="addprize" style="margin-top:6px;">+ Add prize</button>
+  </div>
+
+  <!-- ============ E. LOYALTY ============ -->
+  <div class="panel noprint">
+    <h2>E. Loyalty stamps</h2>
+    <div class="grid">
+      <div class="field"><label>Stamps to complete a card</label><input id="f_stamps" type="number" placeholder="5"></div>
+      <div class="field"><label>Stamps valid for (days from first stamp)</label><input id="f_stampdays" type="number" placeholder="30"></div>
+    </div>
+    <div class="field"><label>Loyalty reward</label><input id="f_reward" placeholder="e.g. Free Soul Wings"></div>
+  </div>
+
+  <!-- ============ F. GRAND DRAW ============ -->
+  <div class="panel noprint">
+    <h2>F. Grand prize draw</h2>
+    <label class="toggle" style="margin-bottom:12px;"><input type="checkbox" id="f_hasdraw"> We are running a grand prize draw</label>
+    <div id="drawfields" style="display:none;">
+      <div class="grid">
+        <div class="field"><label>Competition title</label><input id="f_dtitle" placeholder="e.g. Win Chicken Licken for a Month"></div>
+        <div class="field"><label>Grand prize</label><input id="f_dprize" placeholder="e.g. Chicken Licken for a month"></div>
+                <div class="field"><label>Draw date</label><input id="f_ddate" type="date"></div>
+      </div>
+      <div class="field"><label>Where the draw takes place</label><input id="f_dvenue" placeholder="e.g. At the store, 14:00"></div>
+      <div class="field">
+        <label>Independent person overseeing the draw <span style="color:#c0392b">*required by law</span></label>
+        <input id="f_dindep" placeholder="e.g. J. Smith, Chartered Accountant (SA)">
+        <div class="hint">An auditor, accountant or attorney must oversee the draw and certify it was fair. Keep their written certificate.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ G. WINNERS ============ -->
+  <div class="panel noprint">
+    <h2>G. Winners</h2>
+    <div class="grid">
+      <div class="field"><label>Winners contacted within (days)</label><input id="f_notify" type="number" placeholder="7"></div>
+      <div class="field"><label>Prize must be claimed within (days)</label><input id="f_claim" type="number" placeholder="14"></div>
+    </div>
+    <div class="field"><label>Where results are announced</label><input id="f_results" placeholder="e.g. In-store notice board and by direct contact"></div>
+  </div>
+
+  <!-- ============ H. SIGN-OFF ============ -->
+  <div class="panel noprint">
+    <h2>H. Sign-off</h2>
+    <div class="grid">
+      <div class="field"><label>Signed by (full name)</label><input id="f_signer" placeholder="Full name"></div>
+      <div class="field"><label>Capacity</label><input id="f_capacity" placeholder="e.g. Owner / Franchisee"></div>
+      <div class="field"><label>Date signed</label><input id="f_signdate" type="date"></div>
+      <div class="field"><label>Version</label><input id="f_version" placeholder="1.0"></div>
+    </div>
+  </div>
+
+  <!-- ============ THE DOCUMENT ============ -->
+  <div id="doc"></div>
+
+</div>
+
+<script>
+(function(){
+  var KEY="soulspin_rules_form";
+  var PRIZES=[];
+
+  var IDS=["f_trading","f_entity","f_reg","f_officer","f_email","f_phone","f_address","f_stores",
+           "f_start","f_end","f_qualify","f_vdays","f_free","f_stamps","f_stampdays","f_reward",
+           "f_hasdraw","f_dtitle","f_dprize","f_ddate","f_dvenue","f_dindep",
+           "f_notify","f_claim","f_results","f_signer","f_capacity","f_signdate","f_version"];
+
+  function esc(s){ return String(s==null?"":s).replace(/[<>&]/g,function(c){return {"<":"&lt;",">":"&gt;","&":"&amp;"}[c];}); }
+  function v(id){ var e=document.getElementById(id); return e? (e.type==="checkbox"? e.checked : e.value.trim()) : ""; }
+  // show the value, or a clearly-marked gap so nothing is silently blank
+  function val(id,fallback){ var x=v(id); return x? esc(x) : '<span class="miss">'+(fallback||"__________")+'</span>'; }
+  function dt(id,fallback){
+    var x=v(id); if(!x) return '<span class="miss">'+(fallback||"__________")+'</span>';
+    var p=x.split("-"); return p.length===3 ? (p[2]+"/"+p[1]+"/"+p[0]) : esc(x);
+  }
+
+  // ---------- prize rows ----------
+  function prizeRow(name,value){
+    var row=document.createElement("div"); row.className="prizerow";
+    row.innerHTML='<input placeholder="Prize (e.g. Free Soul Wings)" value="'+esc(name||"")+'">'+
+                  '<button class="x" title="Remove">&times;</button>';
+    var ins=row.querySelectorAll("input");
+    ins[0].addEventListener("input",sync);
+    row.querySelector(".x").onclick=function(){ row.remove(); sync(); };
+    document.getElementById("prizes").appendChild(row);
+  }
+  function readPrizes(){
+    var out=[];
+    document.querySelectorAll("#prizes .prizerow").forEach(function(r){
+      var i=r.querySelectorAll("input");
+      if(i[0].value.trim()) out.push({n:i[0].value.trim()});
+    });
+    return out;
+  }
+  document.getElementById("addprize").onclick=function(){ prizeRow("",""); };
+
+  // ---------- grand draw toggle ----------
+  document.getElementById("f_hasdraw").addEventListener("change",function(){
+    document.getElementById("drawfields").style.display=this.checked?"block":"none"; sync();
+  });
+
+  // ---------- save / restore ----------
+  function save(){
+    try{
+      var data={prizes:readPrizes()};
+      IDS.forEach(function(id){ data[id]=v(id); });
+      localStorage.setItem(KEY,JSON.stringify(data));
+      var m=document.getElementById("savedmsg"); m.textContent="Saved ✓";
+      clearTimeout(save._t); save._t=setTimeout(function(){ m.textContent=""; },1400);
+    }catch(e){}
+  }
+  function restore(){
+    var data=null;
+    try{ data=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){}
+    if(data){
+      IDS.forEach(function(id){
+        var e=document.getElementById(id); if(!e||data[id]===undefined) return;
+        if(e.type==="checkbox") e.checked=!!data[id]; else e.value=data[id];
+      });
+      document.getElementById("drawfields").style.display=v("f_hasdraw")?"block":"none";
+      (data.prizes||[]).forEach(function(p){ prizeRow(p.n,p.v); });
+    }
+    if(!document.querySelectorAll("#prizes .prizerow").length){ prizeRow("",""); prizeRow("",""); }
+  }
+  document.getElementById("clear").onclick=function(){
+    if(!confirm("Clear everything you've typed and start fresh?")) return;
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    location.reload();
+  };
+
+  // ---------- build the document ----------
+  function sync(){
+    var P=readPrizes();
+    var prizeRows = P.length
+      ? P.map(function(p){ return "<tr><td>"+esc(p.n)+"</td></tr>"; }).join("")
+      : '<tr><td><span class="miss">__________</span></td></tr>';
+
+    var draw = v("f_hasdraw") ? (
+      '<h3>8. Grand prize draw</h3>'+
+      '<table>'+
+      '<tr><th style="width:38%">Competition title</th><td>'+val("f_dtitle")+'</td></tr>'+
+      '<tr><th>Grand prize</th><td>'+val("f_dprize")+'</td></tr>'+
+      '<tr><th>How entries are earned</th><td>By landing the &ldquo;Draw&rdquo; segment on the wheel during the competition period</td></tr>'+
+      '<tr><th>Draw date</th><td>'+dt("f_ddate")+'</td></tr>'+
+      '<tr><th>Where the draw takes place</th><td>'+val("f_dvenue")+'</td></tr>'+
+      '<tr><th>Independent person overseeing the draw</th><td>'+val("f_dindep")+'</td></tr>'+
+      '</table>'+
+      '<p>One winner is selected at random from all qualifying entrants whose entries fall within the competition '+
+      'period. The draw is conducted under the supervision of the independent person named above, who certifies that '+
+      'it was conducted fairly. The draw is final and no correspondence will be entered into.</p>'
+    ) : '';
+
+    document.getElementById("doc").innerHTML =
+      '<h1>SOUL SPIN &mdash; OFFICIAL COMPETITION RULES</h1>'+
+      '<div class="docsub">Version '+val("f_version","1.0")+' &middot; Prepared '+dt("f_signdate")+'</div>'+
+
+      '<h3>1. Promoter</h3>'+
+      '<table>'+
+      '<tr><th style="width:38%">Trading name</th><td>'+val("f_trading")+'</td></tr>'+
+      '<tr><th>Legal entity &amp; registration no.</th><td>'+val("f_entity")+(v("f_reg")?(" (Reg. "+esc(v("f_reg"))+")"):"")+'</td></tr>'+
+      '<tr><th>Trading address</th><td>'+val("f_address")+'</td></tr>'+
+      '<tr><th>Contact email</th><td>'+val("f_email")+'</td></tr>'+
+      '<tr><th>Contact phone</th><td>'+val("f_phone")+'</td></tr>'+
+      '<tr><th>Information Officer (POPIA)</th><td>'+val("f_officer")+'</td></tr>'+
+      '</table>'+
+      '<p>The Promoter is solely responsible for this competition. The Soul Spin technology is supplied by '+
+      '<b>Neuman Solutions (Pty) Ltd</b>, which is not the promoter and does not run the competition or award prizes. '+
+      'Chicken Licken&reg; and related marks belong to Golden Fried Chicken (Pty) Ltd and are used under permission.</p>'+
+
+      '<h3>2. Participating store(s) and competition period</h3>'+
+      '<table>'+
+      '<tr><th style="width:38%">Participating store(s)</th><td>'+val("f_stores")+'</td></tr>'+
+      '<tr><th>Competition starts</th><td>'+dt("f_start")+'</td></tr>'+
+      '<tr><th>Competition closes</th><td>'+dt("f_end")+'</td></tr>'+
+      '</table>'+
+      '<p>Entries received outside this period do not qualify. The Promoter may end or extend the competition for '+
+      'good reason; any change will be displayed in-store.</p>'+
+
+      '<h3>3. Who may enter</h3>'+
+      '<ul>'+
+      '<li>Natural persons aged <b>18 years or older</b> resident in the Republic of South Africa.</li>'+
+      '<li>A valid South African mobile number and email address are required.</li>'+
+      '<li><b>May not enter:</b> directors, members, partners, employees, agents and consultants of the Promoter, of '+
+      'Golden Fried Chicken (Pty) Ltd, of Neuman Solutions (Pty) Ltd, of any supplier involved in this competition, '+
+      'and the spouse, life partner, parent, child, sibling or business partner of any of them.</li>'+
+      '<li>One loyalty account per person. Entries sharing a phone number or email address may be linked.</li>'+
+      '</ul>'+
+
+      '<h3>4. How to enter</h3>'+
+      '<ol>'+
+      '<li>Make a qualifying purchase of <b>R'+(v("f_qualify")?esc(v("f_qualify")):'<span class="miss">____</span>')+'</b> or more in a single transaction at a participating store.</li>'+
+      '<li>On the in-store Soul Spin tablet, enter your name, surname, email address, mobile number, the receipt total and the receipt number.</li>'+
+      '<li>A staff member verifies the till slip and approves the entry.</li>'+
+      '<li>Accept these rules and the Privacy Notice, then spin. Your result is shown immediately.</li>'+
+      '</ol>'+
+      '<p>Each till slip may be used <b>once only</b>. Entry limits per person may apply and are displayed on the '+
+      'entry screen. Illegible, altered, duplicated or fraudulent till slips are rejected.</p>'+
+
+      '<h3>5. Free entry (no purchase necessary)</h3>'+
+      '<p>You may enter <b>without making a purchase</b>. To do so: '+val("f_free","__________________________")+'. '+
+      'Free entries receive the same chance of winning as paid entries, are subject to the same rules and limits, '+
+      'and must be received within the competition period.</p>'+
+
+      '<h3>6. Prizes</h3>'+
+      '<table><tr><th>Prize</th></tr>'+prizeRows+'</table>'+
+      '<p>All prizes are subject to availability; once a prize is fully allocated it can no longer be won. Prizes are '+
+      '<b>not transferable</b> and <b>cannot be exchanged for cash</b>. Instant-win vouchers must be redeemed at the '+
+      'store where they were won (or another store owned by the same franchisee, where indicated) within <b>'+
+      (v("f_vdays")?esc(v("f_vdays")):'<span class="miss">____</span>')+'</b> days; expired vouchers are forfeited. '+
+      'The Promoter may substitute any prize with one of equal or greater value. No entrant is required to pay '+
+      'anything to receive a prize.</p>'+
+
+      '<h3>7. Loyalty stamps</h3>'+
+      '<ul>'+
+      '<li>Each qualifying spin earns one loyalty stamp. <b>'+(v("f_stamps")?esc(v("f_stamps")):'<span class="miss">__</span>')+
+      '</b> stamps completes a card and unlocks: '+val("f_reward")+'.</li>'+
+      '<li><b>Stamps expire.</b> A card must be completed within <b>'+(v("f_stampdays")?esc(v("f_stampdays")):'<span class="miss">__</span>')+
+      '</b> days of the first stamp on that card. If it is not, all stamps on that card expire and reset to zero.</li>'+
+      '<li>Completing a card starts a fresh card with a new validity period.</li>'+
+      '<li>Stamps and rewards have no cash value and are not transferable.</li>'+
+      '</ul>'+
+
+      draw +
+
+      '<h3>'+(v("f_hasdraw")?9:8)+'. How winners are determined</h3>'+
+      '<ul>'+
+      '<li><b>Instant prizes:</b> determined at the moment of the spin by a computerised random selection process '+
+      'applied consistently to every entrant, subject to prize availability.</li>'+
+      (v("f_hasdraw")?'<li><b>Grand prize:</b> drawn at random from qualifying entrants as set out above.</li>':'')+
+      '<li>The Promoter keeps a secure record of every entry, result and prize redemption, retained for three (3) '+
+      'years and available on lawful request.</li>'+
+      '</ul>'+
+
+      '<h3>'+(v("f_hasdraw")?10:9)+'. Notifying and announcing winners</h3>'+
+      '<ul>'+
+      '<li>Instant-win results are shown on screen immediately and emailed to the entrant.</li>'+
+      '<li>Winners are contacted on the details provided within <b>'+(v("f_notify")?esc(v("f_notify")):'<span class="miss">__</span>')+'</b> days.</li>'+
+      '<li>If a winner cannot be reached or does not claim within <b>'+(v("f_claim")?esc(v("f_claim")):'<span class="miss">__</span>')+
+      '</b> days, the prize may be forfeited and redrawn.</li>'+
+      '<li>Results are announced: '+val("f_results")+'.</li>'+
+      '<li>Proof of identity and age may be required before a prize is handed over.</li>'+
+      '<li>A winner may be asked, but cannot be required, to take part in publicity.</li>'+
+      '</ul>'+
+
+      '<h3>'+(v("f_hasdraw")?11:10)+'. Personal information (POPIA)</h3>'+
+      '<p>Personal information is processed in line with the Protection of Personal Information Act, 2013 and the '+
+      'Soul Spin Privacy Notice, which forms part of these rules. The Promoter is the Responsible Party; Neuman '+
+      'Solutions (Pty) Ltd acts as Operator under a written agreement. Competition records are kept for at least '+
+      'three (3) years as required by the Consumer Protection Act, then deleted or anonymised. Questions: contact '+
+      'the Information Officer named in clause 1.</p>'+
+
+      '<h3>'+(v("f_hasdraw")?12:11)+'. Fair play</h3>'+
+      '<p>The Promoter may disqualify any entry that is fraudulent, uses a false, altered or re-used till slip, or '+
+      'attempts to manipulate or automate the system. The Promoter&rsquo;s decision on eligibility is final.</p>'+
+
+      '<h3>'+(v("f_hasdraw")?13:12)+'. Liability</h3>'+
+      '<p>To the maximum extent permitted by law, and subject always to the Consumer Protection Act, the Promoter, '+
+      'Golden Fried Chicken (Pty) Ltd and Neuman Solutions (Pty) Ltd are not liable for any indirect or consequential '+
+      'loss arising from participation in this competition or the use or acceptance of a prize. Nothing excludes '+
+      'liability for death or personal injury caused by negligence, for fraud, or any liability that cannot lawfully '+
+      'be excluded.</p>'+
+
+      '<h3>'+(v("f_hasdraw")?14:13)+'. Availability of these rules</h3>'+
+      '<p>These rules are available <b>free of charge</b> to any entrant on request &mdash; ask a staff member '+
+      'in-store, or email '+val("f_email")+'. A notice at the point of entry tells entrants that the full rules are '+
+      'available free of charge on request.</p>'+
+
+      '<h3>'+(v("f_hasdraw")?15:14)+'. General</h3>'+
+      '<ul>'+
+      '<li>These rules are governed by the laws of the Republic of South Africa.</li>'+
+      '<li>If any clause is unenforceable, the remaining clauses continue to apply.</li>'+
+      '<li>The Promoter may amend these rules for good reason; the current version is the one displayed in-store.</li>'+
+      '<li>By entering, you confirm you have read, understood and accept these rules.</li>'+
+      '</ul>'+
+
+      '<h3>'+(v("f_hasdraw")?16:15)+'. Signed for the Promoter</h3>'+
+      '<table>'+
+      '<tr><th style="width:38%">Signature</th><td class="sig"></td></tr>'+
+      '<tr><th>Full name</th><td>'+val("f_signer")+'</td></tr>'+
+      '<tr><th>Capacity</th><td>'+val("f_capacity")+'</td></tr>'+
+      '<tr><th>Date</th><td>'+dt("f_signdate")+'</td></tr>'+
+      '</table>';
+
+    save();
+  }
+
+  // wire every input
+  IDS.forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    e.addEventListener("input",sync); e.addEventListener("change",sync);
+  });
+
+  restore();
+  sync();
+})();
+</script>
+</body>
+</html>

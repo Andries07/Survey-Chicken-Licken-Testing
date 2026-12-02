@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<title>Add to Wallet — Soul Spin</title>
+<style>
+  :root{--bg:#0a0a0a;--card:#161616;--line:#262626;--fire:#E8450A;--fire2:#ff6a2b;
+    --gold:#F5B301;--text:#f5f5f5;--muted:#9a9a9a;--green:#27c46b;--red:#ff4d4d;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;}
+  .wrap{max-width:380px;width:100%;}
+  .brand{font-weight:800;letter-spacing:1px;font-size:22px;text-transform:uppercase;margin-bottom:6px;}
+  .brand span{color:var(--fire);}
+  .prize{font-size:20px;font-weight:700;color:var(--gold);margin:18px 0 4px;}
+  .exp{font-size:13px;color:var(--muted);margin-bottom:22px;}
+  .spinner{width:42px;height:42px;border:4px solid rgba(255,255,255,.15);border-top-color:var(--fire);border-radius:50%;animation:spin 1s linear infinite;margin:24px auto;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .status{color:var(--muted);font-size:14px;margin-bottom:20px;line-height:1.5;}
+  .btn{display:block;width:100%;text-decoration:none;border-radius:12px;padding:16px;font-weight:800;font-size:15px;letter-spacing:.5px;margin-bottom:10px;}
+  #apple{background:#000;color:#fff;border:1px solid #333;}
+  #google{background:#fff;color:#202124;}
+  .btns{display:none;margin-top:10px;}
+  .err{color:var(--red);font-weight:600;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">SOUL <span>WALLET</span></div>
+  <div class="prize" id="prize"></div>
+  <div class="exp" id="exp"></div>
+  <div class="spinner" id="spinner"></div>
+  <div class="status" id="status">Opening your wallet…</div>
+  <div class="btns" id="btns">
+    <a id="apple" class="btn" href="#"> Add to Apple Wallet</a>
+    <a id="google" class="btn" href="#">Add to Google Wallet</a>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ───────────────────────────────────────────────
+// The engine. This was shipped as the literal placeholder
+// "https://your-server.onrender.com", which meant every customer who scanned
+// the QR to save a pass to their wallet reached a host that does not exist.
+var WALLET_SERVER="https://soul-spin.onrender.com";
+
+function qp(n){var m=new RegExp("[?&]"+n+"=([^&]*)").exec(location.search);return m?decodeURIComponent(m[1].replace(/\+/g," ")):"";}
+function plat(){var u=navigator.userAgent||"";if(/iPhone|iPad|iPod/i.test(u))return"apple";if(/Android/i.test(u))return"google";return"other";}
+
+var code=(qp("code")||qp("serial")).toUpperCase();
+var statusEl=document.getElementById("status");
+var spinnerEl=document.getElementById("spinner");
+var btns=document.getElementById("btns");
+
+function showButtons(apple,google,msg){
+  spinnerEl.style.display="none";
+  statusEl.innerHTML=msg||"Tap to add to your wallet:";
+  document.getElementById("apple").href=apple||"#";
+  document.getElementById("google").href=google||"#";
+  btns.style.display="block";
+}
+function fail(msg){spinnerEl.style.display="none";statusEl.className="status err";statusEl.textContent=msg;}
+
+if(!code){fail("No code in this link.");}
+else{
+  fetch(WALLET_SERVER+"/pass/"+encodeURIComponent(code)+"/links")
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(!d||!d.ok){fail(d&&d.error?d.error:"Could not load this pass.");return;}
+      if(d.prizeLabel){document.getElementById("prize").textContent=d.prizeLabel;}
+      if(d.expiryDate){document.getElementById("exp").textContent="Valid until "+d.expiryDate;}
+      var p=plat();
+      // AUTO: send them straight into the right wallet, no extra tap.
+      if(p==="apple" && d.appleUrl){
+        statusEl.textContent="Opening Apple Wallet…";
+        location.href=d.appleUrl;
+        // also reveal buttons as a fallback in case the auto-open is blocked
+        setTimeout(function(){showButtons(d.appleUrl,d.googleSaveUrl,"If your wallet didn't open, tap below:");},1500);
+      }else if(p==="google" && d.googleSaveUrl){
+        statusEl.textContent="Opening Google Wallet…";
+        location.href=d.googleSaveUrl;
+        setTimeout(function(){showButtons(d.appleUrl,d.googleSaveUrl,"If your wallet didn't open, tap below:");},1500);
+      }else{
+        // desktop / unknown — show both
+        showButtons(d.appleUrl,d.googleSaveUrl,"Choose your wallet:");
+      }
+    })
+    .catch(function(){fail("Network error. Please try again.");});
+}
+</script>
+</body>
+</html>
