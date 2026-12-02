@@ -2,751 +2,572 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<title>Chicken Licken Feedback</title>
+<title>Chicken Licken</title>
+<meta name="theme-color" content="#F15F23">
 
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
 
+<!-- ════════════════════════════════════════════════════════════════════
+     QR ARRIVALS NEVER SEE THIS SCREEN.
+     Runs before anything paints, deliberately.
+
+     Every QR poster already printed in every store points at this address
+     with src=qr-in or src=qr-drive. Those customers are standing at a
+     drive-through window or sitting at a table with their own phone - they
+     cannot spin the wheel, because a spin needs a till receipt and a staff
+     PIN at the counter. Showing them a button they are unable to use would
+     make the posters worse than they are today.
+
+     So a QR scan is handed straight to the review form, carrying every
+     parameter untouched, and behaves exactly as it does now.
+     ════════════════════════════════════════════════════════════════════ -->
+<script>
+(function(){
+  try{
+    var p = new URLSearchParams(location.search);
+    var src = (p.get('src') || p.get('source') || '').toLowerCase();
+    if (src === 'qr-in' || src === 'qr-drive'){
+      location.replace('review.html' + location.search + location.hash);
+    }
+  }catch(_){}
+})();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap">
+
 <style>
-  *,*::before,*::after{box-sizing:border-box}
-  :root{
-    --card-rgba: rgba(0,0,0,0.65);
-    --panel-rgba: rgba(255,255,255,0.78);
-    --field-rgba: rgba(255,255,255,0.9);
-    --text:#111;
-    --green:#16a34a; --green2:#22c55e; --yellow:#facc15; --orange:#fb923c; --red:#dc2626;
-  }
-  html,body{margin:0;height:100%;font-family:Arial,system-ui,-apple-system,sans-serif;background:#000}
+/* ══════════════════════════════════════════════════════════════════════
+   THIS IS THE SOUL SPIN ATTRACT SCREEN'S STYLESHEET.
 
-  /* Splash / Home */
-  .home{
-    position:fixed;inset:0;z-index:30;display:grid;place-items:center;
-    background-image:url('./background.jpg');background-repeat:repeat;background-size:128px auto;
-    padding:20px;
-    touch-action: manipulation;
-    -webkit-user-select:none;user-select:none;
-  }
-  .home .card{
-    position:relative;z-index:2;
-    background:var(--card-rgba);color:#fff;padding:24px;border-radius:16px;text-align:center;
-    width:min(680px,94vw);
-    box-shadow:0 18px 54px rgba(0,0,0,.55);
-    cursor:pointer;
-  }
-  .home h1{
-    margin:0 0 12px;
-    font-size:clamp(34px, 9.5vh, 64px);
-    line-height:1.04;letter-spacing:.3px;
-  }
-  .home p{margin:0 0 16px;opacity:.95;font-size:clamp(15px, 2.3vh, 20px)}
-  .home .cta{
-    display:inline-block;
-    background:#ff6900;color:#fff;border:0;border-radius:14px;
-    padding:18px 22px;font-weight:900;font-size:clamp(18px, 3.2vh, 24px);
-    cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35);
-    -webkit-tap-highlight-color:transparent;
-    touch-action: manipulation;
-  }
-  .home .tiny{font-size:clamp(10px, 1.8vh, 13px);opacity:.85;margin-top:12px}
+   Copied from the live attract page rather than rewritten, so the front
+   door of the combined app looks like the screen the stores already have
+   up on the counter. The only additions are at the bottom, and they exist
+   purely to let the orange button appear twice - once per product - when
+   a store has bought both.
 
-  /* Main survey */
-  .hero{
-    height:100dvh;
-    background-image:url('./background.jpg');
-    background-repeat:repeat;background-size:128px auto;background-position:top left;
-    display:grid;place-items:start center;padding:8px 2vw 10px;
-  }
-  .wrap{
-    width:min(760px,96vw);height:100%;
-    display:grid;grid-template-rows:auto 1fr auto;gap:6px;
-  }
-  h1{
-    margin:0;text-align:center;color:#fff;font-weight:900;font-size:20px;line-height:1.1;
-    text-shadow:0 2px 8px rgba(0,0,0,.55);
-  }
+   Two mechanical differences from the original, both deliberate:
 
-  .content{min-height:0;overflow:hidden;display:grid;grid-template-rows:auto auto;gap:6px}
-  .grid{display:grid;gap:6px}
-  .card{background:var(--panel-rgba);border-radius:10px;padding:8px;box-shadow:0 6px 14px rgba(0,0,0,.22);backdrop-filter:saturate(120%) blur(2px)}
-  .q-title{font-weight:900;font-size:15px;line-height:1.2;margin-bottom:4px;color:var(--text);letter-spacing:.2px}
+     - The background tile is an external file instead of a 101 KB base64
+       data URI. This is the page every tablet loads most often; the tile
+       is now fetched once and cached by the service worker instead of
+       being re-parsed inside the HTML on every single load.
+     - The fonts come from a <link> rather than an @import inside the
+       stylesheet. An @import is discovered only after the CSS has been
+       downloaded and parsed, which delays the text by a round trip on
+       mall wi-fi. Same fonts, same look, fetched sooner.
+   ══════════════════════════════════════════════════════════════════════ */
+:root{--orange:#F15F23;--gold:#FFC907;--gold-d:#E8B400;--ink:#241206;--paper:#fff;--cream:#FFF6EC;
+  --fh:'Bebas Neue','Arial Narrow',Impact,sans-serif;--fb:'Barlow',Arial,sans-serif;--fc:'Barlow Condensed','Arial Narrow',Arial,sans-serif;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 
-  .q-row{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-  .opt{display:grid;place-items:center;gap:2px;padding:7px;min-height:42px;border-radius:9px;color:#fff;font-weight:800;cursor:pointer;border:2px solid transparent;user-select:none}
-  .opt.active{border-color:#000}
-  .opt:hover{border-color:#000}
-  .opt[data-score="5"]{background:var(--green)}
-  .opt[data-score="4"]{background:var(--green2)}
-  .opt[data-score="3"]{background:var(--yellow);color:#111}
-  .opt[data-score="2"]{background:var(--orange)}
-  .opt[data-score="1"]{background:var(--red)}
-  .emo{font-size:17px}
-  .lbl{font-size:11px}
+/* The original pinned the page with height:100% and overflow:hidden, which
+   is right for a kiosk - until there are two buttons instead of one. On a
+   short landscape screen that extra button would have been clipped off the
+   bottom with no way to reach it. min-height plus overflow-y:auto keeps the
+   card centred exactly as before whenever it fits, and lets it scroll when
+   it genuinely does not. */
+html{min-height:100%;}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;background-color:var(--orange);font-family:var(--fb);
+  background-image:url('./soul-pattern.svg');background-size:260px;background-repeat:repeat;background-attachment:fixed;
+  display:flex;align-items:center;justify-content:center;padding:18px;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none;}
 
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  @media (max-width:640px){.grid2{grid-template-columns:1fr}}
-  input,textarea{width:100%;padding:7px;border:1.2px solid #ddd;border-radius:9px;font-size:13px;min-width:0;background:var(--field-rgba)}
-  textarea{min-height:54px;resize:vertical}
-  .tiny{font-size:11px;color:#444;margin-top:2px}
-  .error{outline:2px solid #dc2626}
+.card{background:var(--paper);border-radius:26px;padding:clamp(20px,4vh,38px) clamp(18px,4vw,34px);
+  max-width:520px;width:100%;text-align:center;box-shadow:0 16px 50px rgba(36,18,6,.3);}
+.logo{width:clamp(64px,11vh,96px);height:clamp(64px,11vh,96px);border-radius:50%;background:#fff;
+  padding:8px;margin:0 auto 10px;display:block;}
+.title{font-family:var(--fh);font-size:clamp(36px,7.4vh,60px);line-height:.85;color:var(--orange);letter-spacing:1px;}
+.title b{color:var(--ink);}
+.kicker{font-family:var(--fc);text-transform:uppercase;letter-spacing:3px;font-size:clamp(12px,1.8vh,15px);
+  color:var(--ink);opacity:.75;margin-top:8px;}
+.hero{font-family:var(--fh);font-size:clamp(28px,5.5vh,44px);line-height:1;color:var(--ink);margin:clamp(12px,2.6vh,22px) 0 6px;}
+.hero span{color:var(--orange);}
+.sub{font-size:clamp(14px,2vh,17px);color:#5c4634;line-height:1.5;margin-bottom:clamp(14px,2.6vh,22px);}
+.spend{display:inline-block;background:var(--gold);color:var(--ink);font-family:var(--fc);font-weight:700;
+  text-transform:uppercase;letter-spacing:1.5px;font-size:clamp(13px,1.9vh,16px);padding:8px 18px;
+  border-radius:999px;margin-bottom:clamp(14px,2.6vh,22px);box-shadow:0 3px 0 rgba(0,0,0,.14);}
+/* The hidden attribute only sets display:none through the browser's own
+   stylesheet, and ANY author rule that sets display beats it. Without this
+   line the .spend rule above wins and the gold pill stays on screen - which
+   meant a review-only store, with no wheel at all, telling its customers to
+   spend R200 to spin. Caught in a screenshot, not on a tablet. */
+[hidden]{display:none !important;}
+.go{display:block;width:100%;border:none;border-radius:20px;background:var(--orange);color:#fff;
+  font-family:var(--fh);font-size:clamp(30px,5.6vh,46px);letter-spacing:2px;padding:clamp(16px,3vh,26px);
+  cursor:pointer;box-shadow:0 7px 0 #c6481a;transition:transform .08s,box-shadow .08s;}
+.go:active{transform:translateY(4px);box-shadow:0 3px 0 #c6481a;}
+.go small{display:block;font-family:var(--fb);font-size:clamp(12px,1.7vh,15px);letter-spacing:.4px;
+  font-weight:600;opacity:.95;margin-top:4px;}
+.foot{font-size:clamp(11px,1.5vh,13px);color:#8a7360;margin-top:clamp(12px,2.2vh,18px);line-height:1.5;}
+.pulse{animation:pulse 2.2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.025);}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;}}
 
-  .row-end{display:flex;justify-content:space-between;align-items:center;gap:6px}
-  .btn{background:#000;color:#fff;border:0;border-radius:10px;padding:9px 12px;font-weight:900;font-size:14px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.25)}
-  .btn:disabled{opacity:.6;cursor:not-allowed}
-  .muted{color:#ffffff;opacity:.9;font-size:12px;min-height:16px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+/* ── the only new rules ──────────────────────────────────────────────── */
 
-  .thanks{display:none;position:fixed;inset:0;z-index:20;place-items:center}
-  .thanks::before{content:"";position:absolute;inset:0;background-image:url('./background.jpg');background-repeat:repeat;background-size:128px auto;opacity:.85}
-  .thanks .in{position:relative;background:#fff;padding:14px;border-radius:12px;text-align:center;width:min(320px,92vw);box-shadow:0 18px 54px rgba(0,0,0,.4)}
+/* One product: a single button, exactly as the live screen has it. Two:
+   the same button twice, stacked with a gap. Stacked rather than side by
+   side because the tablets are portrait 800x1280 and a full-width target
+   is easier to hit than a half-width one. */
+.choices{display:grid;gap:14px;}
 
-  /* Bad-review modal */
-  .modal{
-    display:none;position:fixed;inset:0;z-index:40;
-    background:rgba(0,0,0,.6);
-    place-items:center;
-    padding:16px;
-  }
-  .modal .box{
-    width:min(520px,94vw);
-    background:#fff;border-radius:14px;overflow:hidden;
-    box-shadow:0 18px 54px rgba(0,0,0,.45);
-    font-family:Arial,Helvetica,sans-serif;
-  }
-  .modal .top{
-    background:#ff6900;color:#fff;font-weight:900;
-    padding:12px 14px;font-size:16px;
-  }
-  .modal .body{padding:12px 14px;color:#111;font-size:14px;line-height:1.4}
-  .modal .body b{font-weight:900}
-  .modal .actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 14px;background:#f6f6f6}
-  .modal .actions button{
-    background:#000;color:#fff;border:0;border-radius:10px;
-    padding:10px 12px;font-weight:900;cursor:pointer;
-  }
-</style>
+/* Second product in the house palette rather than a new colour. Gold is
+   the pill colour already on this card, so the pair reads as one design
+   with a clear first choice, instead of two buttons competing. */
+.go.alt{background:var(--gold);color:var(--ink);box-shadow:0 7px 0 var(--gold-d);}
+.go.alt:active{box-shadow:0 3px 0 var(--gold-d);}
 
-<!-- minimal hotfix (no visual change to your design) -->
-<style>
-  html, body { height:100%; min-height:100%; }
-  .home{ min-height:100svh !important; }
-  .hero{ min-height:100svh !important; height:auto !important; }
+/* Two headlines at 46px shout at each other. Slightly smaller when there
+   are two, untouched when there is one. */
+.choices.two .go{font-size:clamp(24px,4.4vh,36px);padding:clamp(14px,2.4vh,20px);}
+
+/* A SHORT SCREEN WITH TWO BUTTONS IN IT.
+
+   Measured, not guessed: the two-product card needs 883px of height, which
+   fits the portrait tablets with room to spare but overflows a 1280x800
+   tablet turned on its side by 83px. It scrolls rather than clips, but a
+   customer should not have to scroll a kiosk to find the second button.
+
+   So on a short screen the header gives up the room - smaller logo, tighter
+   headline, less padding - and the buttons keep their size, because they are
+   what has to be hit. Only when there are two of them: a one-product store
+   already fits and is left exactly as the live screen has it. */
+@media (max-height:900px){
+  .two-up .card{padding:18px 20px;}
+  .two-up .logo{width:clamp(50px,8vh,70px);height:clamp(50px,8vh,70px);margin-bottom:6px;}
+  .two-up .title{font-size:clamp(30px,6vh,46px);}
+  .two-up .hero{font-size:clamp(24px,4.6vh,34px);margin:10px 0 4px;}
+  .two-up .sub{font-size:clamp(13px,1.8vh,15px);margin-bottom:12px;}
+  .two-up .spend{margin-bottom:12px;}
+  .two-up .foot{margin-top:10px;}
+}
+
+/* The store and device line. Operationally useful - a manager can read it
+   out over the phone - so it stays, pitched quieter than the footer. */
+.tag{font-family:var(--fc);text-transform:uppercase;letter-spacing:1.5px;
+  font-size:clamp(9px,1.2vh,11px);color:#b2a192;margin-top:10px;}
+.boot{font-size:clamp(14px,2vh,17px);color:#5c4634;line-height:1.5;padding:10px 0;}
 </style>
 </head>
 <body>
-<script>
-  if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));}
-  if('caches' in window){caches.keys().then(k=>k.forEach(c=>caches.delete(c)));}
-</script>
 
-<!-- HOME / SPLASH -->
-<div class="home" id="home" aria-label="Start feedback">
-  <div class="card" id="homeCard" role="button" aria-pressed="false">
-    <h1>Please rate our service ⭐</h1>
-    <p>Tap below to give quick feedback and help us improve.</p>
-    <button class="cta" id="startBtn" type="button" onclick="startSurvey()" role="button">Rate our service</button>
-    <div class="tiny">Chicken Licken — Quick Feedback</div>
+<div class="card">
+  <!-- The wheel's own hub logo, which is what the live attract screen uses.
+       01-wheel/ is uploaded alongside this page, so it is there; the two
+       fallbacks cover the case where it is not. -->
+  <img class="logo" src="01-wheel/assets/logo-hub.png" alt="Chicken Licken"
+       onerror="if(this.src.indexOf('icon-192')<0){this.src='./icon-192.png';}else{this.style.display='none';}">
+
+  <!-- The live attract screen carries the brand in a small kicker UNDER the
+       product name. Here the brand is the headline, so there is nothing left
+       for a kicker to say that the headline or the hero line does not already
+       say - and a greeting there repeated "Soulstar" twice on the same card.
+       So it is gone, and the two lines his screen already has are kept. -->
+  <div class="title" id="title">CHICKEN <b>LICKEN</b></div>
+
+  <div class="hero" id="hero">What's it gonna be, <span>Soulstar</span>?</div>
+  <p class="sub" id="sub">Spin for a prize, or tell us how we did.<br>Up to you.</p>
+
+  <div class="spend" id="spend-line" hidden>Spend R200+ to spin</div>
+
+  <div class="choices" id="choices">
+    <div class="boot">Loading…</div>
   </div>
-</div>
 
-<!-- SURVEY -->
-<div class="hero" id="survey" style="display:none">
-  <div class="wrap">
-    <h1>Chicken Licken Quick Feedback</h1>
-
-    <div class="content">
-      <div id="qList" class="grid"></div>
-
-      <div class="card" id="optCard">
-        <h3 class="q-title" style="margin:0 0 4px">Optional details</h3>
-        <div class="tiny" id="optHint">
-          If you add details, <b>Name</b>, <b>Surname</b> and a valid <b>10-digit Phone</b> are required and you must accept POPIA.
-          <span id="badHint" style="display:none"><br><b>Note:</b> Because you selected a poor/bad rating, contact details are required so the store can follow up.</span>
-        </div>
-        <div class="grid2" style="margin-top:6px">
-          <div><input id="name" placeholder="Name" autocomplete="off" maxlength="50"></div>
-          <div><input id="surname" placeholder="Surname" autocomplete="off" maxlength="50"></div>
-        </div>
-        <div class="grid2" style="margin-top:6px">
-          <div><input id="phone" placeholder="Phone (10 digits)" maxlength="10" autocomplete="off" inputmode="numeric" pattern="[0-9]*"></div>
-          <div><input id="email" placeholder="Email (optional)" autocomplete="off" inputmode="email"></div>
-        </div>
-        <div style="margin-top:6px">
-          <textarea id="feedback" placeholder="Additional feedback (optional)" autocomplete="off" maxlength="3000"></textarea>
-          <div class="tiny">Max 3000 characters.</div>
-        </div>
-        <label style="display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;margin-top:6px">
-          <input type="checkbox" id="popia" style="margin-top:3px">
-          <small>
-            I consent to processing my personal info for service quality in line with POPIA and I allow Chicken Licken to contact me regarding this feedback.
-          </small>
-        </label>
-        <label style="display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;margin-top:4px">
-          <input type="checkbox" id="mk" style="margin-top:3px">
-          <small>I agree to receive promotions and can unsubscribe anytime.</small>
-        </label>
-      </div>
-    </div>
-
-    <div class="row-end">
-      <div class="muted" id="storeTag"></div>
-      <div class="muted" id="statusTxt"></div>
-      <button class="btn" id="submitBtn" disabled>Submit</button>
-    </div>
-  </div>
-</div>
-
-<div class="thanks" id="thanks">
-  <div class="in">
-    <h2 style="margin:0 0 6px">Thank you!</h2>
-    <p style="margin:0 0 6px">Your feedback was recorded.</p>
-    <div class="tiny">Ready for the next customer…</div>
-  </div>
-</div>
-
-<!-- Bad-review modal -->
-<div class="modal" id="badModal" aria-hidden="true">
-  <div class="box">
-    <div class="top">We want to fix this</div>
-    <div class="body">
-      We’re sorry your experience wasn’t great. Please provide your <b>Name</b>, <b>Surname</b> and <b>Phone number</b> so the store can contact you and resolve the issue.<br><br>
-      You will also need to tick the box that allows us to contact you.
-    </div>
-    <div class="actions">
-      <button type="button" id="badOk">OK</button>
-    </div>
-  </div>
+  <div class="foot" id="foot"></div>
+  <div class="tag" id="tag"></div>
 </div>
 
 <script>
-/* ===== UTIL ===== */
-function normSpaces(s){return (s||'').replace(/\+/g,' ').trim();}
-function getParamAny(keys){const u=new URL(location.href);for(const k of keys){const v=u.searchParams.get(k);if(v)return normSpaces(v);}if(u.hash&&u.hash.includes('=')){const h=new URLSearchParams(u.hash.replace(/^#/,''));for(const k of keys){const v=h.get(k);if(v)return normSpaces(v);}}return '';}
-function getParam(k){const u=new URL(location.href);return normSpaces(u.searchParams.get(k));}
+/* ═══════════════════════════════════════════════════════════════════════
+   HOME SCREEN
 
-function getDeviceId(){
-  const keys=['device','deviceId','deviceid','did','DeviceId','DEVICEID'];
-  let v = getParamAny(keys);
-  if (v){
-    try { localStorage.setItem('cl_deviceId', v); } catch(_) {}
-    return v;
+   Does three things and nothing else:
+     1. works out which products this store has bought, and shows a button
+        for each,
+     2. hands the customer to the right app with the right store ID,
+     3. keeps BOTH heartbeats alive while the tablet sits here idle.
+
+   It deliberately owns no business logic. Every validation, consent,
+   prize rule, PIN check and submission still lives inside the two apps,
+   untouched.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ---- where we are ---- */
+function qp(k){ try{ return (new URL(location.href).searchParams.get(k)||'').replace(/\+/g,' ').trim(); }catch(_){ return ''; } }
+
+/* Device identity is unambiguous, so it is remembered immediately, using the
+   same localStorage keys the review app already uses. */
+function remembered(key, params, fallback){
+  for (var i=0;i<params.length;i++){
+    var v = qp(params[i]);
+    if (v){ try{ localStorage.setItem(key, v); }catch(_){ } return v; }
   }
-  try { v = localStorage.getItem('cl_deviceId') || ''; } catch(_) { v=''; }
-  if (v) return v;
-  return 'UNKNOWN';
+  try{ var c = localStorage.getItem(key)||''; if (c) return c; }catch(_){}
+  return fallback;
 }
 
-function getStoreId(){
-  const keys=['store','Store','storeId','StoreId'];
-  let v=getParamAny(keys);
-  if(v){
-    try{ localStorage.setItem('cl_storeId',v); }catch(_){}
-    return v;
-  }
-  try{
-    const cached = localStorage.getItem('cl_storeId')||'';
-    if(cached) return cached;
-  }catch(_){}
-  return 'CL-Witbank-Highveld';
-}
-function getDeviceLabel(){
-  let v=getParam('device');
-  if(v){
-    try{ localStorage.setItem('cl_deviceLabel',v); }catch(_){}
-    return v;
-  }
-  try{
-    const cached = localStorage.getItem('cl_deviceLabel')||'';
-    if(cached) return cached;
-  }catch(_){}
-  return 'Front Counter';
-}
+var DEVICE = remembered('cl_deviceId',   ['deviceId','deviceid','did'], 'TABLET-01');
+var LABEL  = remembered('cl_deviceLabel',['device'],                    'Front Counter');
 
-/* ===== CONFIG ===== */
-const CFG = {
-  apiUrl: "https://script.google.com/macros/s/AKfycbzKKnv_zRA20JHbnBnoo2S9PO9Rho-OqKIFaRCihD7eXkbrgcxZJQxrm95aQ5bHjBZdZg/exec",
-  token:  "CHANGE_ME_SUPER_SECRET",
-  storeId:     getStoreId(),
-  deviceLabel: getDeviceLabel(),
-  deviceId:    getDeviceId()
-};
+/* ── STORE IDENTITY ────────────────────────────────────────────────────
+   The store id is NOT remembered yet, and that matters.
 
-/* ===== QUESTIONS ===== */
-const QUESTIONS=[
-  {id:'Q1',text:'Speed of service'},
-  {id:'Q2',text:'Friendliness of staff'},
-  {id:'Q3',text:'Order accuracy'},
-  {id:'Q4',text:'Cleanliness of store'},
-  {id:'Q5',text:'Overall experience'}
-];
-const CHOICES=[
-  {txt:'Excellent',score:5,emo:'😄'},
-  {txt:'Good',     score:4,emo:'🙂'},
-  {txt:'Average',  score:3,emo:'😐'},
-  {txt:'Poor',     score:2,emo:'🙁'},
-  {txt:'Bad',      score:1,emo:'😡'}
-];
+   A ?store= arriving here can be in either system's language. When Soul
+   Spin finishes a spin it sends the tablet back to this screen carrying
+   ITS id for the shop - "CL-Highveld Mall" - while the review system
+   knows the same shop as "CL-Witbank-Highveld". Writing whatever turns up
+   straight into cl_storeId would overwrite the review identity on the
+   first spin, and from then on every review from that tablet would be
+   filed under a store the review system has never heard of. Silently:
+   no error, no missing data, just months of reviews in the wrong place.
 
-/* ===== RENDER ===== */
-function makeQuestion(q){
-  const card=document.createElement('div');card.className='card';
-  const title=document.createElement('div');title.className='q-title';title.textContent=q.text;
-  const row=document.createElement('div');row.className='q-row';row.dataset.qid=q.id;
-  CHOICES.forEach(c=>{
-    const d=document.createElement('div');
-    d.className='opt';d.dataset.score=c.score;
-    d.innerHTML=`<div class="emo">${c.emo}</div><div class="lbl">${c.txt}</div>`;
-    d.addEventListener('click',()=>{
-      row.querySelectorAll('.opt').forEach(x=>x.classList.remove('active'));
-      d.classList.add('active');
-      updateSubmitState();
-    });
-    row.appendChild(d);
-  });
-  card.appendChild(title);card.appendChild(row);
-  return card;
-}
-function render(){
-  const list=document.getElementById('qList');list.innerHTML='';
-  QUESTIONS.forEach(q=>list.appendChild(makeQuestion(q)));
-  document.getElementById('storeTag').textContent=`${CFG.storeId} • ${CFG.deviceLabel} • ${CFG.deviceId||'no deviceId'}`;
-}
+   So the raw value is held, translated through features.json once it
+   loads, and only the canonical review-side id is ever persisted. */
+var RAW_STORE = (function(){
+  var names = ['store','Store','storeId','StoreId'];
+  for (var i=0;i<names.length;i++){ var v = qp(names[i]); if (v) return v; }
+  return '';
+})();
+var STORE = '';          // resolved below, always the REVIEW-side id
+var SPIN_STORE = '';     // the same shop's id in Soul Spin
 
-/* ===== VALIDATION ===== */
-function val(id){return(document.getElementById(id).value||'').trim();}
-function detailsAnyFilled(){
-  const name=val('name'), sur=val('surname'), ph=val('phone'), em=(val('email')||'').toLowerCase(), fb=val('feedback');
-  const hasName = name.length>=2, hasSur=sur.length>=2;
-  const hasPhone = /^\d{10}$/.test(ph);
-  const hasEmail = !!em && /.+@.+\..+/.test(em);
-  const hasFb = fb.length>=3;
-  return hasName || hasSur || hasPhone || hasEmail || hasFb;
-}
-function allAnswered(){return QUESTIONS.every(q=>document.querySelector(`.q-row[data-qid="${q.id}"] .opt.active`));}
+/* The review backend, unchanged - same endpoint and same token the tablets
+   already post to. The home screen only uses it for the heartbeat. */
+var REVIEW_API   = "https://script.google.com/macros/s/AKfycbzKKnv_zRA20JHbnBnoo2S9PO9Rho-OqKIFaRCihD7eXkbrgcxZJQxrm95aQ5bHjBZdZg/exec";
+var REVIEW_TOKEN = "CHANGE_ME_SUPER_SECRET";
+/* The Soul Spin engine, for the tablet-online indicator in its admin. */
+var SPIN_SERVER  = "https://soul-spin.onrender.com";
 
-function hasBadSelected(){
-  for (const q of QUESTIONS){
-    const el = document.querySelector(`.q-row[data-qid="${q.id}"] .opt.active`);
-    if (!el) return false;
-    const score = Number(el.dataset.score || 0);
-    if (score <= 2) return true;
-  }
-  return false;
-}
+var FEATURES = { review:true, spin:false };   // safe default: today's behaviour
 
-function markError(id,on){const el=document.getElementById(id);if(el)el.classList.toggle('error',!!on);}
+/* ---- resolve the store, then work out which products it has ---- */
+fetch('./features.json?v=' + Date.now(), {cache:'no-store'})
+  .then(function(r){ return r.ok ? r.json() : null; })
+  .then(function(cfg){ resolveStore(cfg); })
+  .catch(function(){ resolveStore(null); })
+  .then(draw)
+  .then(startHeartbeats)
+  .then(showQualifyAmount);
 
-let badPopupShown = false;
+function resolveStore(cfg){
+  var stores = (cfg && cfg.stores) || {};
+  var slugs  = (cfg && cfg.slugs)  || {};
+  var d = (cfg && cfg.defaults) || {};
+  var raw = RAW_STORE;
 
-function showBadModal(){
-  const m = document.getElementById('badModal');
-  if (!m) return;
-  m.style.display='grid';
-  m.setAttribute('aria-hidden','false');
-}
-function hideBadModal(){
-  const m = document.getElementById('badModal');
-  if (!m) return;
-  m.style.display='none';
-  m.setAttribute('aria-hidden','true');
-}
-
-document.addEventListener('DOMContentLoaded', ()=>{
-  const ok = document.getElementById('badOk');
-  if(ok){
-    ok.addEventListener('click', ()=>{
-      hideBadModal();
-      // focus into optional details for quick capture
-      const n = document.getElementById('name');
-      if(n) n.focus();
-    });
-  }
-});
-
-function updateSubmitState(){
-  let ok=allAnswered();
-  const any=detailsAnyFilled();
-  const bad = ok && hasBadSelected(); // only evaluate after answered
-
-  // show hint when bad
-  const badHint = document.getElementById('badHint');
-  if (badHint) badHint.style.display = bad ? 'inline' : 'none';
-
-  // If bad review => require details + POPIA
-  const mustProvide = bad ? true : any;
-
-  const requireName    = mustProvide && !val('name');
-  const requireSurname = mustProvide && !val('surname');
-
-  const phoneVal = val('phone');
-  const requirePhone = mustProvide && !/^\d{10}$/.test(phoneVal);
-
-  const requirePOPIA = mustProvide && !document.getElementById('popia').checked;
-
-  const em=val('email');
-  const badEmail=em && !/.+@.+\..+/.test(em);
-
-  markError('name',requireName);
-  markError('surname',requireSurname);
-  markError('phone',requirePhone);
-
-  if(requireName||requireSurname||requirePhone||requirePOPIA||badEmail) ok=false;
-
-  const btn=document.getElementById('submitBtn'); if(btn) btn.disabled=!ok;
-
-  // popup after all answered if bad present
-  if (allAnswered() && hasBadSelected() && !badPopupShown){
-    badPopupShown = true;
-    showBadModal();
+  /* ?s=<slug> IS HOW EVERY LIVE URL NAMES ITS STORE.
+     Not ?store=. Every tablet bookmark and every printed QR poster in the
+     estate carries the short slug - "?s=epping" - because that is the format
+     the review app has always used, and the posters are already on walls in
+     Cape Town. Reading only ?store= here meant a tablet arrived with no store
+     at all: the right buttons could not be chosen, and on a tablet whose
+     browser data had been cleared the screen would say "No store set".
+     Checked before anything else, because when a slug is present it is the
+     most authoritative thing we have. */
+  if (!raw){
+    var slug = (qp('s') || qp('slug') || '').toLowerCase();
+    if (slug && Object.prototype.hasOwnProperty.call(slugs, slug)) raw = slugs[slug];
   }
 
-  return ok;
-}
-document.addEventListener('input',updateSubmitState);
+  // Nothing in the URL: fall back to what this tablet was last told, which is
+  // always a review-side id because that is all this screen ever writes.
+  if (!raw){ try{ raw = localStorage.getItem('cl_storeId') || ''; }catch(_){ raw = ''; } }
 
-/* ===== FLOW ===== */
-const homeEl = document.getElementById('home');
-const homeCard = document.getElementById('homeCard');
-const startBtn = document.getElementById('startBtn');
-const surveyEl = document.getElementById('survey');
-
-function startSurvey(){
-  try{
-    homeEl.style.display='none';
-    surveyEl.style.display='grid';
-    render();
-  }catch(e){ console.error('startSurvey error', e); }
-}
-document.addEventListener('DOMContentLoaded', ()=>{
-  if (startBtn && !startBtn._bound) {
-    startBtn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); startSurvey(); }, { passive:false });
-    startBtn._bound = true;
-  }
-  if (homeCard && !homeCard._bound) {
-    homeCard.addEventListener('click', (e)=>{
-      const tiny = e.target.closest('.tiny'); if(tiny) return;
-      startSurvey();
-    }, { passive:true });
-    homeCard._bound = true;
-  }
-  homeCard.addEventListener('keydown', (e)=>{
-    if (e.code === 'Enter' || e.code === 'Space'){ e.preventDefault(); startSurvey(); }
-  });
-});
-
-/* ===== SUBMIT ===== */
-let inFlight = false;
-function within24h(ts){return (Date.now() - Number(ts)) < 24*60*60*1000;}
-function dupLocalBlockIfAny(){
-  const phone=val('phone'); const email=(val('email')||'').toLowerCase();
-  if(!phone && !email) return false;
-  const kP = phone ? `cl_last_phone_${phone}` : null;
-  const kE = email ? `cl_last_email_${email}` : null;
-  if(kP && localStorage.getItem(kP) && within24h(localStorage.getItem(kP))) return true;
-  if(kE && localStorage.getItem(kE) && within24h(localStorage.getItem(kE))) return true;
-  return false;
-}
-function dupLocalMark(){
-  const phone=val('phone'); const email=(val('email')||'').toLowerCase();
-  if(phone) localStorage.setItem(`cl_last_phone_${phone}`, String(Date.now()));
-  if(email) localStorage.setItem(`cl_last_email_${email}`, String(Date.now()));
-}
-
-function fireAndForgetSend(bodyStr){
-  try{
-    const ok = navigator.sendBeacon(CFG.apiUrl, new Blob([bodyStr], {type:'text/plain;charset=utf-8'}));
-    if(ok) return;
-  }catch(_){}
-  try{
-    fetch(CFG.apiUrl,{ method:'POST', mode:'no-cors',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:bodyStr, keepalive:true });
-  }catch(_){}
-}
-
-document.addEventListener('DOMContentLoaded', ()=>{
-  const submit = document.getElementById('submitBtn');
-  if(!submit) return;
-  submit.addEventListener('click',()=>{
-    if(inFlight) return;
-
-    if (typeof window.CL_QR_canSubmit === 'function' && !window.CL_QR_canSubmit()){
-      toast('You have already submitted a review in the last 24 hours.');
-      return;
-    }
-
-    if(!allAnswered()){toast('Please answer all questions');return;}
-
-    const bad = hasBadSelected();
-    const any = detailsAnyFilled();
-    const mustProvide = bad ? true : any;
-
-    // If bad => force details
-    if(mustProvide){
-      if(!val('name')){toast('Please enter your Name');return;}
-      if(!val('surname')){toast('Please enter your Surname');return;}
-      const ph=val('phone');if(!/^\d{10}$/.test(ph)){toast('Enter a valid 10-digit Phone');return;}
-      if(!document.getElementById('popia').checked){toast('Please tick consent so we may contact you');return;}
-    }
-
-    const em=val('email');if(em&&!/.+@.+\..+/.test(em)){toast('Enter a valid Email');return;}
-    if(dupLocalBlockIfAny()){ toast('You have already submitted in the last 24 hours.'); return; }
-
-    const answers=QUESTIONS.map(q=>{
-      const el=document.querySelector(`.q-row[data-qid="${q.id}"] .opt.active`);
-      const score=Number(el.dataset.score);
-      const ch=CHOICES.find(c=>c.score===score);
-      return{questionId:q.text,choiceText:ch.txt,choiceScore:score};
-    });
-
-    const payload={
-      token:CFG.token,
-      clientId:`${Date.now()}-${Math.random().toString(16).slice(2)}`,
-      storeId:CFG.storeId,deviceLabel:CFG.deviceLabel,deviceId:CFG.deviceId,
-      pressedAtUtc:new Date().toISOString(),answers,
-      marketingConsent:document.getElementById('mk').checked===true,
-      sourceMode: (window.CL_QR_ctx && window.CL_QR_ctx.mode) || 'tablet',
-      qrUid: (window.CL_QR_ctx && window.CL_QR_ctx.uid) || '',
-      customer:{
-        name:val('name'),surname:val('surname'),phone:val('phone'),
-        email:val('email'),feedback:val('feedback'),
-        consent:document.getElementById('popia').checked||null
+  var key = null;
+  if (raw){
+    if (Object.prototype.hasOwnProperty.call(stores, raw)) {
+      key = raw;                                   // already the review-side id
+    } else {
+      // Not a review id. It may be a Soul Spin id coming back from the wheel,
+      // so look for the entry that maps TO it.
+      for (var k in stores){
+        if (Object.prototype.hasOwnProperty.call(stores, k) && stores[k] && stores[k].spinStore === raw){
+          key = k; break;
+        }
       }
-    };
+    }
+  }
 
-    inFlight = true;
-    submit.disabled = true;
+  // An unlisted store is a real possibility - a shop added to the review
+  // system but not yet to this file. It keeps working, with review only,
+  // exactly as it behaves today.
+  STORE = key || raw;
 
-    // keep UI instant
-    fireAndForgetSend(JSON.stringify(payload));
+  var s = key ? stores[key] : null;
+  FEATURES = {
+    review: s ? s.review !== false : d.review !== false,
+    spin:   s ? s.spin   === true  : d.spin   === true
+  };
+  SPIN_STORE = (s && s.spinStore) ? s.spinStore : STORE;
 
-    dupLocalMark();
-    if (typeof window.CL_QR_markSubmitted === 'function') window.CL_QR_markSubmitted();
-    showThanks();
-  });
-});
-
-function showThanks(){
-  const el=document.getElementById('thanks');
-  el.style.display='grid';
-  clearTimeout(el._t);
-  el._t=setTimeout(()=>{
-    el.style.display='none';
-    resetForm();
-    surveyEl.style.display='none';
-    homeEl.style.display='grid';
-  }, 3000);
+  // Only now, with a canonical review-side id in hand, is it safe to persist.
+  if (STORE){ try{ localStorage.setItem('cl_storeId', STORE); }catch(_){ } }
 }
-function resetForm(){
-  document.querySelectorAll('.opt').forEach(x=>x.classList.remove('active'));
-  ['name','surname','phone','email','feedback'].forEach(id=>{const e=document.getElementById(id); if(e) e.value='';});
-  document.getElementById('popia').checked=false;
-  document.getElementById('mk').checked=false;
-  inFlight = false;
-  badPopupShown = false;
-  hideBadModal();
-  updateSubmitState();
-}
-function toast(msg){const s=document.getElementById('statusTxt');if(!s)return;s.textContent=msg;clearTimeout(s._t);s._t=setTimeout(()=>s.textContent='',1600);}
-</script>
 
-<!-- QR overlay -->
-<script>
-(function(){
-  function qp(k){ try{ return (new URL(location.href).searchParams.get(k)||'').trim(); }catch(_){ return '' } }
-  function gen(){ return 'qr_' + Math.random().toString(36).slice(2) + Date.now().toString(36); }
+/* ---- draw the buttons ----
+   The wording changes with what the store has bought, because a spin-only
+   store should read exactly like the attract screen it is replacing, and a
+   review-only store should not be asked whether it feels lucky. */
+function draw(){
+  var both = FEATURES.spin && FEATURES.review;
+  var box  = document.getElementById('choices');
+  var html = '';
 
-  var STORE_BY_SLUG = {
-    "witbank-highveld":"CL-Witbank-Highveld",
-    "saveways":"CL-Saveways",
-    "sasol":"CL-Sasol",
-    "midellburg-mall":"CL-Midellburg-Mall",
-    "mhluzi":"CL-Mhluzi",
-    "groblersdal-mall":"CL-Groblersdal-Mall",
-    "epping":"CL-Epping",
-    "cape-station":"CL-Cape-Station",
-    "athlone":"CL-Athlone",
-    "bronkhorstspruit":"CL-Bronkhorstspruit",
-    "ok":"CL-Ok",
-    "jumbo":"CL-Jumbo",
+  if (FEATURES.spin){
+    html +=
+      '<button class="go' + (both ? '' : ' pulse') + '" id="go-spin">SPIN THE WHEEL' +
+        '<small>Win a prize with your till slip</small>' +
+      '</button>';
+  }
+  if (FEATURES.review){
+    html +=
+      '<button class="go' + (both ? ' alt' : ' pulse') + '" id="go-rate">RATE YOUR EXPERIENCE' +
+        '<small>Tell us how we did — it takes a minute</small>' +
+      '</button>';
+  }
+
+  // A store with neither product should say so plainly rather than show an
+  // empty card that looks like a page that failed to load.
+  if (!html){
+    html = '<div class="boot">This tablet is not set up yet.<br>Please tell a staff member.</div>';
+  }
+
+  box.className = 'choices' + (both ? ' two' : '');
+  box.innerHTML = html;
+
+  // Lets the stylesheet tighten the header on a short screen, but only when
+  // there are two buttons to make room for.
+  if (both) document.body.classList.add('two-up');
+  else      document.body.classList.remove('two-up');
+
+  /* ---- the words around them ---- */
+  var title = document.getElementById('title');
+  var hero  = document.getElementById('hero');
+  var sub   = document.getElementById('sub');
+  var foot  = document.getElementById('foot');
+
+  /* A store that has ONLY the wheel keeps the screen it has today, down to
+     the headline. Nothing about that tablet has changed from the customer's
+     side, so nothing about it should look changed. Everywhere else the
+     headline is the brand, because the card is now the front door to more
+     than one thing and "SOUL SPIN" above a review button would be wrong. */
+  title.innerHTML = (FEATURES.spin && !FEATURES.review)
+    ? 'SOUL <b>SPIN</b>'
+    : 'CHICKEN <b>LICKEN</b>';
+
+  if (both){
+    hero.innerHTML = 'What’s it gonna be, <span>Soulstar</span>?';
+    sub.innerHTML  = 'Spin for a prize, or tell us how we did.<br>Up to you.';
+  } else if (FEATURES.spin){
+    // Verbatim from the live attract screen.
+    hero.innerHTML = 'Feelin’ <span>lucky</span>, Soulstar?';
+    sub.innerHTML  = 'Every spin is a winner — you either walk away with a prize,<br>' +
+                     'or you stack a stamp towards a free one. Nothing to lose!';
+  } else if (FEATURES.review){
+    hero.innerHTML = 'How was your <span>visit</span>?';
+    // Five questions, one tap each - Speed of service, Friendliness of staff,
+    // Order accuracy, Cleanliness of store, Overall experience - then an
+    // optional details card. Counted from review.html's QUESTIONS list rather
+    // than guessed, because a customer who is promised two and given five
+    // stops halfway.
+    sub.innerHTML  = 'Five quick taps and you’re done.<br>' +
+                     'It tells this store exactly what to fix.';
+  } else {
+    hero.innerHTML = '';
+    sub.innerHTML  = '';
+  }
+
+  /* The till-slip note only makes sense where there is a wheel to spin.
+
+     There used to be a second line here for review-only stores promising
+     that answers are anonymous unless you choose to leave your details.
+     That is not true: review.html requires contact details when the rating
+     is poor or bad, so the store can follow up - which is exactly the
+     customer who would have been relying on the promise. A POPIA claim
+     made on the front door and contradicted two screens later is worse
+     than no claim, and the app's own consent wording already covers it
+     properly at the point it matters. So there is nothing here. */
+  foot.innerHTML = FEATURES.spin
+    ? 'Got your till slip handy? You’ll need the receipt number and total.<br>' +
+      'Ask a staff member if you need a hand.'
+    : '';
+
+  // The gold pill belongs to the wheel. Hidden until showQualifyAmount()
+  // has the store's real figure, so a store on R500 never flashes R200 at
+  // a customer on the way.
+  document.getElementById('spend-line').hidden = true;
+
+  var spin = document.getElementById('go-spin');
+  if (spin) spin.onclick = function(){
+    // Soul Spin is given ITS id for this shop, which is not always the id the
+    // review system uses for the same building.
+    //
+    // The device id is deliberately NOT passed. Soul Spin mints and keeps its
+    // own per-tablet id, and that id is what its device lock is built on - a
+    // wheel can be tied to one physical tablet so a store cannot run it on a
+    // phone in the back. An id arriving in the URL would be an id an attacker
+    // could choose, which would quietly undo that lock. The two systems
+    // therefore identify the same tablet differently in their own admin
+    // screens, and that is the correct trade.
+    location.href = '01-wheel/index.html?store=' + encodeURIComponent(SPIN_STORE);
   };
 
-  var slug  = (qp('s')||'').toLowerCase();
-  var src   = (qp('source')||'').toLowerCase();
+  var rate = document.getElementById('go-rate');
+  if (rate) rate.onclick = function(){
+    /* HAND THE REVIEW APP THE TABLET'S OWN URL, NOT A REBUILT ONE.
 
-  if (slug && STORE_BY_SLUG[slug]) {
-    CFG.storeId = STORE_BY_SLUG[slug];
-    try{ localStorage.setItem('cl_storeId', CFG.storeId); }catch(_){}
-  }
+       Every parameter the bookmark arrived with is passed straight through -
+       s, deviceId, device, and anything else - so the review app resolves
+       the store and the device exactly as it does today, by its own rules.
+       An earlier version rebuilt the URL from three values this screen had
+       worked out for itself, which meant any difference between the two
+       interpretations showed up as reviews filed under the wrong store or,
+       worse, a tablet quietly reporting its heartbeat under a new device id
+       and the real one going silent - which sends an offline alert for a
+       shop that is trading perfectly well.
 
-  window.CL_QR_ctx = { mode:'tablet', uid:'' };
+       Only two things are added: the resolved ids as a fallback for a
+       bookmark that carries neither, and from=home. */
+    var q = new URLSearchParams(location.search);
+    /* The resolved store id goes along even when the URL already carries a
+       slug. The review app prefers the slug when it recognises it, so this
+       changes nothing for the 12 stores already live - but a store added to
+       features.json and not yet to the review app's own slug table would
+       otherwise arrive with a slug neither side can resolve, and its reviews
+       would file under whatever that tablet happened to remember. With the
+       id alongside, a half-finished store setup still files correctly. */
+    if (STORE  && !q.get('store')) q.set('store', STORE);
+    if (DEVICE && !q.get('deviceId') && !q.get('did')) q.set('deviceId', DEVICE);
+    // from=home tells the review app it was reached from here, so it opens
+    // straight on the questions and comes back here when it is finished.
+    // A QR arrival never carries this, and so keeps its own splash exactly
+    // as it has it today.
+    q.set('from', 'home');
+    location.href = 'review.html?' + q.toString();
+  };
 
-  if (src === 'qr-in' || src === 'qr-drive') {
-    var mode = (src === 'qr-in') ? 'qr-in' : 'qr-drive';
-    window.CL_QR_ctx.mode = mode;
+  document.getElementById('tag').textContent =
+    STORE ? (STORE + ' • ' + LABEL) : 'No store set — open the bookmarked link';
+}
 
-    CFG.deviceLabel = (mode === 'qr-in') ? 'QR Poster (Inside)' : 'QR Poster (Drive-Thru)';
-    CFG.deviceId    = ((mode === 'qr-in') ? 'QRIN-' : 'QRDRIVE-') + (slug || (qp('store')||'unknown'));
+/* ═══════════════════════════════════════════════════════════════════════
+   THE GOLD "SPEND R___+ TO SPIN" PILL
 
-    try{
-      var uidKey = 'cl_qr_uid_' + mode;
-      var uid = localStorage.getItem(uidKey);
-      if(!uid){ uid = gen(); localStorage.setItem(uidKey, uid); }
-      window.CL_QR_ctx.uid = uid;
+   Lifted from the live attract screen, including the reason its device id
+   is fetched the way it is. The amount is per store and set in the admin
+   console, so it is read from the server rather than hard-coded; a wrong
+   figure on this screen is a customer arguing with a cashier.
+   ═══════════════════════════════════════════════════════════════════════ */
+function showQualifyAmount(){
+  if (!FEATURES.spin || !SPIN_STORE) return;
 
-      window.CL_QR_canSubmit = function(){
-        var key = 'cl_qr_last_' + mode + '_' + uid;
-        var last = parseInt(localStorage.getItem(key)||'0',10);
-        if (last && (Date.now()-last) < 24*60*60*1000) return false;
-        return true;
-      };
-      window.CL_QR_markSubmitted = function(){
-        var key = 'cl_qr_last_' + mode + '_' + uid;
-        localStorage.setItem(key, String(Date.now()));
-      };
-    }catch(_){}
-  }else{
-    window.CL_QR_canSubmit = function(){ return true; };
-    window.CL_QR_markSubmitted = function(){};
-  }
-})();
-</script>
-
-<!-- render safeguard -->
-<script>
-(function(){
-  function ensureQuestions(){
-    if (!Array.isArray(window.QUESTIONS) || !window.QUESTIONS.length){
-      window.QUESTIONS = [
-        {id:'Q1',text:'Speed of service'},
-        {id:'Q2',text:'Friendliness of staff'},
-        {id:'Q3',text:'Order accuracy'},
-        {id:'Q4',text:'Cleanliness of store'},
-        {id:'Q5',text:'Overall experience'}
-      ];
-    }
-    if (!Array.isArray(window.CHOICES) || !window.CHOICES.length){
-      window.CHOICES = [
-        {txt:'Excellent',score:5,emo:'😄'},
-        {txt:'Good',     score:4,emo:'🙂'},
-        {txt:'Average',  score:3,emo:'😐'},
-        {txt:'Poor',     score:2,emo:'🙁'},
-        {txt:'Bad',      score:1,emo:'😡'}
-      ];
-    }
-  }
-  function fallbackBuild(){
-    var list = document.getElementById('qList'); if (!list) return;
-    list.innerHTML = '';
-    window.QUESTIONS.forEach(function(q){
-      var card = document.createElement('div'); card.className='card';
-      var title=document.createElement('div'); title.className='q-title'; title.textContent=q.text;
-      var row=document.createElement('div'); row.className='q-row'; row.dataset.qid=q.id;
-      window.CHOICES.forEach(function(c){
-        var d=document.createElement('div'); d.className='opt'; d.dataset.score=c.score;
-        d.innerHTML = '<div class="emo">'+c.emo+'</div><div class="lbl">'+c.txt+'</div>';
-        d.addEventListener('click', function(){
-          row.querySelectorAll('.opt').forEach(function(x){x.classList.remove('active');});
-          d.classList.add('active');
-          if (typeof window.updateSubmitState === 'function') window.updateSubmitState();
-        });
-        row.appendChild(d);
-      });
-      card.appendChild(title); card.appendChild(row);
-      list.appendChild(card);
-    });
-    if (typeof window.updateSubmitState === 'function') window.updateSubmitState();
-  }
-  function safeRenderNow(){
-    try{
-      ensureQuestions();
-      var list = document.getElementById('qList');
-      if (!list) return;
-      if (!list.children || list.children.length === 0){
-        if (typeof window.render === 'function'){ window.render(); }
-        if (!list.children || list.children.length === 0){ fallbackBuild(); }
-      }
-    }catch(e){ console.error('Render safeguard error:', e); }
-  }
-  window.addEventListener('load', safeRenderNow);
-  if (typeof window.startSurvey === 'function' && !window.startSurvey._patched){
-    var _orig = window.startSurvey;
-    window.startSurvey = function(){ _orig.apply(this, arguments); safeRenderNow(); };
-    window.startSurvey._patched = true;
-  }
-})();
-</script>
-
-<!-- global startSurvey kept for inline onclick -->
-<script>
-window.startSurvey = window.startSurvey || function(){
+  // Use the SAME persistent device id the wheel uses. Sending a made-up one
+  // (an earlier version sent "attract") claimed this store's device lock
+  // under a fake id, and the real tablet was then refused with "locked to
+  // another device".
+  var dev = '';
   try{
-    const home = document.getElementById('home') || document.querySelector('.home,.page');
-    const survey = document.getElementById('survey');
-    if (home && home!==survey) home.style.display='none';
-    if (survey) survey.style.display='grid';
-    window.scrollTo(0,0);
-    const first = document.querySelector('#survey button, #survey input, #survey textarea, #survey select');
-    if (first) first.focus();
-  }catch(_){}
-};
-</script>
+    dev = localStorage.getItem('soulspin_device') || '';
+    if (!dev){
+      var a = new Uint8Array(16);
+      (window.crypto || window.msCrypto).getRandomValues(a);
+      dev = Array.prototype.map.call(a, function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+      localStorage.setItem('soulspin_device', dev);
+    }
+  }catch(_){ dev = 'nostore'; }
 
-<!-- === HEARTBEAT (non-blocking; no CORS preflight) === -->
-<script>
-(function(){
-  const HEARTBEAT_MS = 120000; // every 2 minutes
-
-  function endpoint(){ return (CFG && CFG.apiUrl) || null; }
-  function val(x, d){ return (typeof x !== 'undefined' && x !== null) ? x : d; }
-
-  function hbSend(bodyStr){
-    try{
-      if (navigator.sendBeacon){
-        const ok = navigator.sendBeacon(endpoint(), new Blob([bodyStr], {type:'text/plain;charset=utf-8'}));
-        if (ok) return;
+  // This also warms the engine up, so the wheel does not have to wait for a
+  // cold start on the first spin of the morning.
+  fetch(SPIN_SERVER + '/config?store=' + encodeURIComponent(SPIN_STORE) +
+        '&device=' + encodeURIComponent(dev))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d && d.success && d.qualifyAmount){
+        var pill = document.getElementById('spend-line');
+        pill.textContent = 'Spend R' + d.qualifyAmount + '+ to spin';
+        pill.hidden = false;
       }
-    }catch(_){}
-    try{
-      fetch(endpoint(), {
-        method:'POST',
-        mode:'no-cors',
-        headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body: bodyStr,
-        keepalive:true
-      });
-    }catch(_){}
+    })
+    .catch(function(){});
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   HEARTBEATS
+
+   The tablet spends almost all day sitting on THIS screen, not inside
+   either app. Before, it idled on the review app's own splash, which is
+   what kept the review system's device monitoring showing it as online.
+   If the heartbeat did not move here with it, every tablet in the estate
+   would start reporting offline the moment this screen went live - and
+   the offline-alert emails would go out for all of them.
+
+   Both backends are pinged, each in its own format, each only when that
+   store actually has that product.
+   ═══════════════════════════════════════════════════════════════════════ */
+function startHeartbeats(){
+  // QR scans are not kiosks and never heartbeat - same rule as today.
+  var src = (qp('src') || qp('source') || '').toLowerCase();
+  if (src === 'qr-in' || src === 'qr-drive') return;
+  if (/^QR/i.test(DEVICE)) return;
+  if (!STORE) return;
+
+  function beacon(url, body){
+    try{ if (navigator.sendBeacon(url, new Blob([body], {type:'text/plain;charset=utf-8'}))) return; }catch(_){}
+    try{ fetch(url, {method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'text/plain;charset=utf-8'}, body:body, keepalive:true}); }catch(_){}
   }
 
-  function ping(reason){
-    const url = endpoint(); if(!url) return;
-    const payload = {
-      type: 'heartbeat',
-      token: val(CFG && CFG.token, ''),
-      clientId: val((CFG && CFG.deviceId), '') + '-' + Date.now(),
-      storeId:  val(CFG && CFG.storeId, ''),
-      deviceId: val(CFG && CFG.deviceId, ''),
-      deviceLabel: val(CFG && CFG.deviceLabel, ''),
+  function reviewPing(reason){
+    if (!FEATURES.review) return;
+    beacon(REVIEW_API, JSON.stringify({
+      type:'heartbeat', token:REVIEW_TOKEN,
+      clientId: DEVICE + '-' + Date.now(),
+      storeId: STORE, deviceId: DEVICE, deviceLabel: LABEL,
       pageVisible: document.visibilityState === 'visible',
       sentAtUtc: new Date().toISOString(),
       reason: reason || 'interval',
       userAgent: navigator.userAgent || ''
-    };
-    hbSend(JSON.stringify(payload));
+    }));
   }
 
-  function schedule(){
-    clearInterval(window.__hbInt);
-    setTimeout(()=>ping('initial'), 15000);
-    window.__hbInt = setInterval(()=>ping('interval'), HEARTBEAT_MS);
+  function spinPing(){
+    if (!FEATURES.spin) return;
+    try{
+      fetch(SPIN_SERVER + '/ping', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ store: SPIN_STORE, device: DEVICE,
+          screen: (screen.width||0) + 'x' + (screen.height||0) }), keepalive:true}).catch(function(){});
+    }catch(_){}
   }
 
-  window.addEventListener('load',   ()=>{ schedule(); ping('load'); });
-  window.addEventListener('focus',  schedule);
-  document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='visible') schedule(); });
-})();
+  function all(reason){ reviewPing(reason); spinPing(); }
+
+  all('load');
+  setTimeout(function(){ all('initial'); }, 15000);
+  setInterval(function(){ all('interval'); }, 120000);   // 2 min, as before
+
+  // Waking a sleeping tablet should show it as online immediately rather
+  // than after the next two-minute tick.
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') all('wake');
+  });
+  window.addEventListener('focus', function(){ all('focus'); });
+}
+
+/* One service worker for the whole app. See sw.js for why it is
+   network-first on pages. */
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
 </script>
-
 </body>
 </html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soul Spin — In-store Notice (print &amp; display)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&display=swap');
+  :root{--fire:#F15F23;--gold:#FFC907;--ink:#241206;--muted:#6b5844;--line:#eadfd2;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Barlow',sans-serif;background:#faf5ee;color:var(--ink);padding:24px;}
+  .toolbar{max-width:720px;margin:0 auto 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .btn{background:var(--fire);color:#fff;border:0;border-radius:9px;padding:11px 20px;font-weight:700;cursor:pointer;}
+  .hint{font-size:13px;color:var(--muted);}
+  .notice{max-width:720px;margin:0 auto;background:#fff;border:3px solid var(--fire);border-radius:18px;
+          padding:40px 36px;text-align:center;}
+  .eyebrow{font-family:'Bebas Neue',sans-serif;letter-spacing:3px;font-size:18px;color:var(--fire);}
+  h1{font-family:'Bebas Neue',sans-serif;font-size:54px;line-height:.95;margin:6px 0 4px;}
+  h1 span{color:var(--fire);}
+  .big{background:var(--gold);border-radius:14px;padding:18px 20px;margin:22px 0;font-size:21px;font-weight:700;line-height:1.35;}
+  p{font-size:16px;line-height:1.6;margin-bottom:10px;}
+  .rows{text-align:left;margin:22px auto 0;max-width:520px;font-size:15px;}
+  .rows div{padding:9px 0;border-bottom:1px dashed var(--line);}
+  .rows b{display:inline-block;min-width:170px;color:var(--muted);font-weight:600;}
+  .fill{background:#fff3cd;border:1px dashed #d9a400;border-radius:4px;padding:1px 6px;font-weight:700;color:#8a6d00;}
+  .foot{font-size:12.5px;color:var(--muted);margin-top:22px;line-height:1.55;}
+  @media print{
+    body{background:#fff;padding:0;}
+    .toolbar{display:none!important;}
+    .notice{border-width:3px;margin:0;max-width:none;}
+    @page{margin:14mm;}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="btn" onclick="window.print()">🖨️ Print this notice</button>
+  <span class="hint">Print on A4, laminate, and display at the till / next to the Soul Spin tablet.
+    Open with <code>?store=CL-002</code> to fill in the store automatically.</span>
+</div>
+
+<div class="notice">
+  <div class="eyebrow">CHICKEN LICKEN</div>
+  <h1>SOUL <span>SPIN</span></h1>
+  <p style="font-size:17px;">Promotional competition &mdash; customer notice</p>
+
+  <div class="big">
+    Full competition rules are available<br><b>FREE OF CHARGE</b> &mdash; just ask a staff member.
+  </div>
+
+  <p>You can also request a copy by emailing
+     <span class="fill" data-k="email">[EMAIL]</span>
+     or calling <span class="fill" data-k="phone">[PHONE]</span>.</p>
+
+  <div class="rows">
+    <div><b>Promoter:</b> <span class="fill" data-k="tradingName">[TRADING NAME]</span></div>
+    <div><b>How to enter:</b> Spend <span class="fill">[R AMOUNT]</span>+ in one transaction, then enter your details on the tablet and spin.</div>
+    <div><b>Competition closes:</b> <span class="fill">[END DATE]</span></div>
+    <div><b>Results announced:</b> <span class="fill">[WHERE / HOW]</span></div>
+    <div><b>No purchase necessary:</b> A free entry route is available &mdash; ask a staff member for details.</div>
+    <div><b>Who may enter:</b> 18 years or older, resident in South Africa. Employees and their families may not enter.</div>
+  </div>
+
+  <p class="foot">
+    Your personal information is handled in line with our Privacy Notice (POPIA). Terms &amp; Conditions and the
+    Privacy Notice are available on the entry screen.<br>
+    Chicken Licken&reg; and related marks belong to Golden Fried Chicken (Pty) Ltd and are used under permission.
+    Soul Spin platform by Neuman Solutions (Pty) Ltd.
+  </p>
+</div>
+
+<script>
+// Fill the store's details automatically when opened with ?store=CL-00X
+(function(){
+  var API = "https://soul-spin.onrender.com";
+  var store = new URLSearchParams(location.search).get("store");
+  if(!store) return;
+  fetch(API + "/legal?store=" + encodeURIComponent(store))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(!d || !d.success || !d.legal) return;
+      var L=d.legal, map={ tradingName:L.tradingName||d.storeName||"", email:L.email||"", phone:L.phone||"" };
+      document.querySelectorAll("[data-k]").forEach(function(el){
+        var v=map[el.getAttribute("data-k")];
+        if(v){ el.textContent=v; el.classList.remove("fill");
+               el.style.cssText="background:none;border:none;color:inherit;padding:0;font-weight:700;"; }
+      });
+    })
+    .catch(function(){});
+})();
+</script>
+</body>
+</html>

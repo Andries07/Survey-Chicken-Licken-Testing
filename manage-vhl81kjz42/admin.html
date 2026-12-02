@@ -396,12 +396,6 @@
       </table>
       <button class="btn alt sm" id="p-add" style="margin-top:10px;">+ Add prize</button>
       <button class="btn" id="p-save">Save prizes</button>
-      <button class="btn alt" id="p-copy-all" style="margin-top:10px;">Copy these prizes to every store</button>
-      <div class="hint" style="margin-top:6px;">
-        Sets up every other store with exactly this prize list, so you only have to
-        build it once. Each store keeps its own <b>used</b> counts — nobody's stock
-        tally is reset. Change whatever you like per store afterwards.
-      </div>
       <div class="msg" id="p-msg"></div>
     </div>
 
@@ -1009,7 +1003,7 @@
       </div>
       <div style="overflow:auto;max-height:60vh;">
         <table id="entries-tbl">
-          <thead><tr><th>When</th><th>Store</th><th>Name</th><th>Phone</th><th>Email</th><th>Basket</th><th>Receipt</th><th>Prize</th><th>Type</th><th>Mktg</th><th></th></tr></thead>
+          <thead><tr><th>When</th><th>Store</th><th>Name</th><th>Phone</th><th>Email</th><th>Basket</th><th>Receipt</th><th>Prize</th><th>Type</th><th>Mktg</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -2337,10 +2331,8 @@ function recalcOdds(){
   });
 }
 document.getElementById("p-add").onclick=function(){addRow({});};
-
-// Read the table into the shape the server wants. Shared by "Save prizes" and
-// "Copy to every store" so the two can never drift apart.
-function collectPrizes(){
+document.getElementById("p-save").onclick=function(){
+  if(!currentStore)return;
   var prizes=[];
   document.querySelectorAll("#prizes-tbl tbody tr").forEach(function(tr){
     var c=tr.children;
@@ -2357,12 +2349,6 @@ function collectPrizes(){
       imageUrl:c[0].querySelector(".wimg-url").value||"",
       wedgeColor:(tr.querySelector(".w-color")||{}).value||""});
   });
-  return prizes;
-}
-
-document.getElementById("p-save").onclick=function(){
-  if(!currentStore)return;
-  var prizes=collectPrizes();
   if(!prizes.length){msg("p-msg","Add at least one prize.");return;}
   if(!prizes.some(function(p){return p.type==="lose";})){
     if(!confirm("No losing wedge configured — every spin will win. Continue?"))return;
@@ -2372,77 +2358,6 @@ document.getElementById("p-save").onclick=function(){
     .then(function(r){return r.json();})
     .then(function(d){msg("p-msg",d.ok?"Prizes saved ✓":(d.error||"Save failed"),d.ok);})
     .catch(function(){msg("p-msg","Network error");});
-};
-
-// ── Copy this prize list to every other store ───────────────────────────
-//
-// Building the same nine wedges by hand thirteen times is how typos get into
-// odds, so this does it once.
-//
-// The one thing it must not do is carry THIS store's "used" counts across.
-// stockUsed is how many of a prize a shop has already given away, so stamping
-// Athlone's tally onto Epping would either wipe Epping's record or hand it a
-// stock count it never used. So each store is read first and its own used
-// counts are kept, matched on the wedge label; a wedge the store has never
-// had starts at zero. Nothing else about the target store is touched.
-document.getElementById("p-copy-all").onclick=function(){
-  if(!currentStore){msg("p-msg","Pick a store first.");return;}
-  var prizes=collectPrizes();
-  if(!prizes.length){msg("p-msg","Add at least one prize before copying.");return;}
-  if(!prizes.some(function(p){return p.type==="lose";})){
-    if(!confirm("No losing wedge configured — every spin will win at every store. Continue?"))return;
-  }
-
-  var targets=(stores||[]).filter(function(s){return s.store_id!==currentStore.store_id;});
-  if(!targets.length){msg("p-msg","There are no other stores to copy to.");return;}
-
-  var names=targets.map(function(s){return "  • "+s.store_id;}).join("\n");
-  if(!confirm(
-      "Give these "+prizes.length+" prizes to "+targets.length+" store(s)?\n\n"+names+
-      "\n\nThis REPLACES the prize list at each of them.\n"+
-      "Their used counts are kept. "+currentStore.store_id+" is not changed."))return;
-
-  var done=0, failed=[];
-  msg("p-msg","Copying to "+targets.length+" stores…",true);
-
-  // One store at a time, so a slow engine cannot have fourteen writes land at once.
-  function next(i){
-    if(i>=targets.length){
-      var txt=done+" of "+targets.length+" stores updated";
-      if(failed.length) txt+=" — failed: "+failed.join(", ");
-      msg("p-msg",txt+(failed.length?"":" ✓"),!failed.length);
-      if(currentStore) loadPrizes(currentStore.store_id);
-      return;
-    }
-    var id=targets[i].store_id;
-    fetch(API+"/admin/store/"+encodeURIComponent(id)+"/prizes",{headers:H()})
-      .then(function(r){return r.json();})
-      .then(function(d){
-        var used={};
-        // The API hands prizes back in snake_case (stock_used) while the PUT
-        // takes camelCase (stockUsed). Reading the wrong one returns undefined,
-        // which would quietly zero every store's tally — the exact thing this
-        // whole function exists to protect. Both spellings, to be safe.
-        (d&&d.prizes||[]).forEach(function(p){
-          used[p.label] = (p.stock_used!=null ? p.stock_used : p.stockUsed) || 0;
-        });
-        var body=prizes.map(function(p){
-          var copy={}; for(var k in p) copy[k]=p[k];
-          copy.stockUsed = used[p.label] || 0;      // the TARGET store's own tally
-          return copy;
-        });
-        return fetch(API+"/admin/store/"+encodeURIComponent(id)+"/prizes",
-          {method:"PUT",headers:H(),body:JSON.stringify({prizes:body})})
-          .then(function(r){return r.json();})
-          .then(function(res){ if(res&&res.ok) done++; else failed.push(id); });
-      })
-      .catch(function(){ failed.push(id); })
-      .then(function(){
-        msg("p-msg","Copying… "+(i+1)+" of "+targets.length,true);
-        next(i+1);
-      });
-  }
-  next(0);
 };
 
 // ── prize usage ──
@@ -2583,99 +2498,11 @@ function renderEntries(){
       if(mb) mb.onclick=loadMoreEntries;
     }
     var tb=document.querySelector("#entries-tbl tbody");
-    var canEdit = (role==="super");
     tb.innerHTML=rows.map(function(e){
       return "<tr><td>"+esc(sast(e.ts))+"</td><td>"+esc(e.store_id)+"</td><td>"+esc(e.name||"")+" "+esc(e.surname||"")+
         "</td><td>"+esc(e.phone)+"</td><td>"+esc(e.email||"")+"</td><td>R"+esc(e.basket)+"</td><td>"+esc(e.receipt)+"</td><td>"+
-        esc(e.prize_label)+"</td><td>"+esc(e.prize_type)+"</td><td>"+(e.marketing?"yes":"no")+"</td><td>"+
-        (canEdit ? '<button class="btn alt sm e-fix" data-id="'+esc(e.id)+'">Fix</button>' : '')+"</td></tr>";
-    }).join("")||"<tr><td colspan=11>No entries match these filters.</td></tr>";
-
-    Array.prototype.forEach.call(tb.querySelectorAll(".e-fix"), function(b){
-      b.onclick=function(){ openEntryFix(b.getAttribute("data-id"), b); };
-    });
-}
-
-// ── Correcting one entry ──────────────────────────────────────────────
-// Opens underneath the row rather than in a dialog, so the row it belongs to
-// stays visible while you type — the whole point is comparing against what is
-// already there.
-//
-// Only the basket and the receipt are offered. The prize and the outcome are
-// shown as plain text and cannot be edited anywhere in this console: changing
-// what somebody won after the fact is the one correction that would make the
-// whole system untrustworthy.
-function openEntryFix(id, btn){
-  var tr = btn.closest("tr");
-  var existing = document.getElementById("fixrow");
-  var wasMine = existing && existing.getAttribute("data-for")===String(id);
-  if(existing) existing.parentNode.removeChild(existing);
-  if(wasMine) return;                                  // second click closes it
-
-  var e = (lastEntries.filter(function(x){return String(x.id)===String(id);})[0])||{};
-  var r = document.createElement("tr");
-  r.id="fixrow"; r.setAttribute("data-for",String(id));
-  r.innerHTML =
-    '<td colspan="11" style="background:#140e09;">'+
-      '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">'+
-        '<div><div class="hint" style="margin:0 0 4px;">Basket (R)</div>'+
-          '<input id="fx-basket" value="'+esc(e.basket==null?"":e.basket)+'" style="width:110px;"></div>'+
-        '<div><div class="hint" style="margin:0 0 4px;">Receipt / slip no.</div>'+
-          '<input id="fx-receipt" value="'+esc(e.receipt||"")+'" style="width:140px;"></div>'+
-        '<div style="flex:1;min-width:220px;"><div class="hint" style="margin:0 0 4px;">Reason (required — kept forever)</div>'+
-          '<input id="fx-reason" placeholder="e.g. cashier typed R20000 instead of R200"></div>'+
-        '<button class="btn sm" id="fx-save">Save correction</button>'+
-        '<button class="btn alt sm" id="fx-void" style="border-color:var(--red);color:var(--red);">Void entry</button>'+
-      '</div>'+
-      '<div class="hint" style="margin-top:8px;">Prize <b>'+esc(e.prize_label||"—")+'</b> ('+esc(e.prize_type||"—")+
-        ') cannot be changed. Voiding removes the entry from every report and total; '+
-        'a voucher already in the customer\'s wallet is not cancelled by it.</div>'+
-      '<div class="msg" id="fx-msg"></div>'+
-      '<div class="hint" id="fx-hist" style="margin-top:6px;"></div>'+
-    '</td>';
-  tr.parentNode.insertBefore(r, tr.nextSibling);
-
-  fetch(API+"/admin/entry/"+encodeURIComponent(id)+"/history",{headers:H()})
-    .then(function(x){return x.json();})
-    .then(function(d){
-      if(!d.ok||!d.history||!d.history.length)return;
-      document.getElementById("fx-hist").innerHTML="<b>Previous corrections:</b> "+
-        d.history.map(function(h){
-          return esc(sast(h.ts))+" · "+esc(h.field)+" "+esc(h.old_value)+" → "+esc(h.new_value)+
-                 " ("+esc(h.reason)+")";
-        }).join(" &nbsp;|&nbsp; ");
-    }).catch(function(){});
-
-  document.getElementById("fx-save").onclick=function(){
-    var reason=document.getElementById("fx-reason").value.trim();
-    if(!reason){msg("fx-msg","Give a reason — it is kept with the change.");return;}
-    fetch(API+"/admin/entry/"+encodeURIComponent(id),{method:"PATCH",headers:H(),
-      body:JSON.stringify({basket:document.getElementById("fx-basket").value.trim(),
-                           receipt:document.getElementById("fx-receipt").value.trim(),
-                           reason:reason})})
-      .then(function(x){return x.json();})
-      .then(function(d){
-        if(!d.ok){msg("fx-msg",d.error||"Could not save");return;}
-        msg("fx-msg",d.changed.length?("Corrected: "+d.changed.join(", ")+" ✓"):"Nothing was different.",true);
-        if(d.changed.length) setTimeout(loadEntries,700);
-      }).catch(function(){msg("fx-msg","Network error");});
-  };
-
-  document.getElementById("fx-void").onclick=function(){
-    var reason=document.getElementById("fx-reason").value.trim();
-    if(!reason){msg("fx-msg","Give a reason before voiding.");return;}
-    if(!confirm("Void this entry?\n\nIt comes out of every report, total and forecast.\n"+
-                "The full record is kept and can still be looked at.\n\n"+
-                "A voucher already in the customer's wallet is NOT cancelled."))return;
-    fetch(API+"/admin/entry/"+encodeURIComponent(id)+"/void",{method:"POST",headers:H(),
-      body:JSON.stringify({reason:reason})})
-      .then(function(x){return x.json();})
-      .then(function(d){
-        if(!d.ok){msg("fx-msg",d.error||"Could not void");return;}
-        msg("fx-msg",d.voucherNote||"Entry voided ✓",true);
-        setTimeout(loadEntries,900);
-      }).catch(function(){msg("fx-msg","Network error");});
-  };
+        esc(e.prize_label)+"</td><td>"+esc(e.prize_type)+"</td><td>"+(e.marketing?"yes":"no")+"</td></tr>";
+    }).join("")||"<tr><td colspan=10>No entries match these filters.</td></tr>";
 }
 document.getElementById("e-refresh").onclick=loadEntries;
 // Changing the date range re-queries the server; outcome/search filter locally.
