@@ -1,0 +1,90 @@
+{
+  "_comment": [
+    "WHICH PRODUCTS EACH STORE HAS BOUGHT, and nothing else.",
+    "",
+    "This is the only file you edit when you sell Spin to a store that already",
+    "has Review, or the other way round. No code change, no rebuild of the app.",
+    "",
+    "  review    true if this store has the Customer Review product",
+    "  spin      true if this store has the Soul Spin prize wheel",
+    "  spinStore the store's ID IN SOUL SPIN, when it differs from its ID here.",
+    "            The two systems grew up apart and name some shops differently",
+    "            (CL-Witbank-Highveld here vs CL-Highveld Mall in Soul Spin).",
+    "            Rather than rename anything in either system - which would",
+    "            orphan the history already sitting in both - the translation",
+    "            lives on this one line. Leave it out when the IDs match.",
+    "",
+    "A store that is NOT listed here gets review only. That is deliberate: it is",
+    "exactly how every tablet behaves today, so a store missing from this file",
+    "degrades to its current behaviour rather than to a broken screen.",
+    "",
+    "The home screen shows a button per product. A store with one product gets",
+    "one button and the same number of taps it has today."
+  ],
+
+  "_slugs_comment": [
+    "THE SHORT NAME IN A TABLET BOOKMARK OR A PRINTED QR POSTER.",
+    "",
+    "Every live URL identifies its store with ?s=<slug>, not ?store=<id>:",
+    "",
+    "    .../?s=epping                      the tablet on the counter",
+    "    .../?s=epping&src=qr-in            the poster inside the shop",
+    "    .../?s=epping&src=qr-drive         the poster at the drive-through",
+    "",
+    "Those slugs are printed on posters already stuck to walls in Cape Town,",
+    "so they cannot be changed. This map is what turns one into a store ID.",
+    "It must match STORE_BY_SLUG inside review.html exactly - when you add a",
+    "store, add it in BOTH places or the tablet will not know where it is."
+  ],
+
+  "slugs": {
+    "witbank-highveld":  "CL-Witbank-Highveld",
+    "saveways":          "CL-Saveways",
+    "sasol":             "CL-Sasol",
+    "midellburg-mall":   "CL-Midellburg-Mall",
+    "mhluzi":            "CL-Mhluzi",
+    "groblersdal-mall":  "CL-Groblersdal-Mall",
+    "epping":            "CL-Epping",
+    "cape-station":      "CL-Cape-Station",
+    "athlone":           "CL-Athlone",
+    "bronkhorstspruit":  "CL-Bronkhorstspruit",
+    "ok":                "CL-Ok",
+    "jumbo":             "CL-Jumbo"
+  },
+
+  "defaults": { "review": true, "spin": false },
+
+  "stores": {
+    "CL-Mtuba":             { "review": true,  "spin": false },
+
+    "CL-Witbank-Highveld":  { "review": true,  "spin": true,  "spinStore": "CL-Highveld Mall" },
+
+    "CL-Witbank-Conradie":  { "review": true,  "spin": true },
+
+    "CL-Saveways":          { "review": true,  "spin": true },
+    "CL-Sasol":             { "review": true,  "spin": true },
+    "CL-Midellburg-Mall":   { "review": true,  "spin": true },
+    "CL-Mhluzi":            { "review": true,  "spin": true },
+    "CL-Groblersdal-Mall":  { "review": true,  "spin": true },
+    "CL-Epping":            { "review": true,  "spin": true },
+    "CL-Cape-Station":      { "review": true,  "spin": true },
+    "CL-Athlone":           { "review": true,  "spin": true },
+    "CL-Bronkhorstspruit":  { "review": true,  "spin": true },
+    "CL-Ok":                { "review": true,  "spin": true },
+    "CL-Jumbo":             { "review": true,  "spin": true },
+
+    "CL-Booysens":          { "review": true,  "spin": false },
+    "CL-Southgate":         { "review": true,  "spin": false },
+    "CL-TheGlen":           { "review": true,  "spin": false },
+    "CL-Rivonia":           { "review": true,  "spin": false },
+    "CL-KineCentre":        { "review": true,  "spin": false },
+    "CL-MaponyaMall":       { "review": true,  "spin": false },
+    "CL-ParkCentral":       { "review": true,  "spin": false },
+    "CL-JewelCity":         { "review": true,  "spin": false },
+    "CL-GandhiSquare":      { "review": true,  "spin": false },
+    "CL-Ormonde":           { "review": true,  "spin": false },
+    "CL-BeyersNaude":       { "review": true,  "spin": false },
+    "CL-Bramfischer":       { "review": true,  "spin": false },
+    "CL-SloaneSquare":      { "review": true,  "spin": false }
+  }
+}
